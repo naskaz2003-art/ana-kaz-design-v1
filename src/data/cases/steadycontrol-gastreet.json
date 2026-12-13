@@ -1,6 +1,11 @@
 {
-  "title": "SteadyControl HoReCa at GASTREET",
-  "hero": { "image": "", "imageAlt": "" },
+  "title": "SteadyControl HoReCa at GASTREET 2024",
+  "breadcrumb": "Event design",
+  "hero": {
+    "image": "",
+    "imageAlt": "The SteadyControl HoReCa dome stand on the GASTREET square",
+    "subtitle": "Visual identity and stand design for\nSteadyControl at GASTREET 2024"
+  },
   "meta": [
     { "label": "Client / brand", "value": "SteadyControl HoReCa" },
     { "label": "Project type", "value": "Event design" },
@@ -10,45 +15,174 @@
   "blocks": [
     {
       "type": "text",
-      "heading": "Challenge and context",
-      "lead": "SteadyControl HoReCa — разработчик системы контроля и управления персоналом на основе AI, аудио- и видеоаналитики. Участие в GASTREET должно было познакомить с продуктом владельцев ресторанного бизнеса и руководителей, которые ежедневно работают с командами.",
-      "context": "В пространстве, где деловая программа соседствует с отдыхом и неформальным общением, бренду требовалось создать повод для знакомства и диалога. Важной частью коммуникации стало преодоление настороженности к технологиям контроля: показать их пользу для обучения сотрудников, развития сервиса и роста бизнеса.",
+      "layout": "wide",
+      "heading": "Brief and role",
+      "lead": "SteadyControl HoReCa develops software that uses AI and audio and video analytics to monitor and manage staff. At GASTREET, the company wanted to introduce its product to restaurant owners and managers who work with teams every day.",
+      "context": "At GASTREET, industry talks mix with downtime and informal networking. The brand needed a way to start conversations and ease concerns about staff monitoring. We wanted to show how the technology could help managers train their teams, improve service and grow their businesses.",
       "fields": [
-        { "label": "Audience", "value": "Owners of business in HoReCa" },
-        { "label": "Business need", "value": "Needed a design for place, marketing events, social media, video, printed materials and visual metaphore for entire event." }
-      ]
-    },
-
-    { "type": "image", "ratio": "16:9", "image": "", "imageAlt": "", "caption": "" },
-
-    {
-      "type": "gallery",
-      "ratio": "4:5",
-      "items": [
-        { "image": "", "imageAlt": "", "caption": "" },
-        { "image": "", "imageAlt": "", "caption": "" },
-        { "image": "", "imageAlt": "", "caption": "" }
+        { "label": "My role", "value": "Concept development (shared), visual identity, collateral design, illustration, production oversight and quality control." },
+        { "label": "Team", "value": "Marketing specialist, graphic designer, copywriter, social media manager and advertising specialist." },
+        { "label": "Timeline", "value": "3 weeks to deliver", "hint": "Three weeks—implementation after the concept was approved. The entire project, from research to design, took 1.5 months." }
       ]
     },
 
     {
       "type": "text",
-      "heading": "Бизнес делает персонал",
+      "layout": "wide",
+      "heading": "People make\nthe business",
       "paragraphs": [
-        "В основе концепции — сообщение «Бизнес делает персонал». Оно выводит на первый план сотрудников: именно их работа формирует впечатление гостей и влияет на результаты бизнеса.",
-        "SteadyControl выступает помощником, который позволяет руководителям поддерживать и развивать свои команды."
+        "“People make the business” puts hospitality staff at the heart of the campaign. Their work shapes the guest experience and affects the bottom line. We presented SteadyControl as a tool managers can use to support their teams and help them grow."
       ]
     },
 
-    { "type": "image", "ratio": "16:9", "image": "", "imageAlt": "", "caption": "" },
+    { "type": "image", "ratio": "1440:963", "image": "", "imageAlt": "Event key visual: the slogan “People make the business” on a violet gradient", "caption": "" },
+
+    {
+      "type": "text",
+      "layout": "wide",
+      "heading": "Design system and solution",
+      "paragraphs": [
+        "I drew on SteadyControl’s existing brand identity to create a visual language for the event that would express the company’s values.",
+        "Bold, tightly spaced italic type captured the energy of the meetings and the idea of moving a business forward. I illustrated hospitality staff in silhouette, giving each role a distinctive pose so visitors could see who the campaign was about. I paired the brand’s signature purple with a gradient to give the graphics a sense of motion.",
+        "The system had to catch visitors’ attention and make SteadyControl easy to recognise both online and in person. I applied it across advertising, social media, merchandise, video intros and exhibition stands."
+      ]
+    },
 
     {
       "type": "gallery",
-      "ratio": "4:3",
+      "ratio": "1:1",
       "items": [
-        { "image": "", "imageAlt": "", "caption": "" },
-        { "image": "", "imageAlt": "", "caption": "" }
+        {
+          "slides": [
+            { "image": "", "imageAlt": "Event colour palette: Violet 1 #2D0856, Violet 2 #593086, Lilac gradient, Black #010101 and white" },
+            { "image": "", "imageAlt": "Pattern of SteadyControl HoReCa logos" },
+            { "image": "", "imageAlt": "A chef surrounded by five staff silhouettes" }
+          ]
+        },
+        { "image": "", "imageAlt": "The dome stand with banners on the GASTREET square", "caption": "" }
       ]
-    }
+    },
+
+    {
+      "type": "band",
+      "ratio": "400:278",
+      "items": [
+        { "label": "Event logo", "image": "", "imageAlt": "“People make the business” event logo on black" },
+        { "label": "", "image": "", "imageAlt": "“People make the business” event logo on white" },
+        { "label": "Arrow graphic", "image": "", "imageAlt": "Arrow graphic: a growth line on a violet gradient" }
+      ],
+      "banner": { "ratio": "1296:286", "image": "", "imageAlt": "Silhouettes of hospitality staff: a waitress with a tray, a chef, the team and floor staff" }
+    },
+
+    {
+      "type": "text",
+      "heading": "On-site branding",
+      "paragraphs": [
+        "Visitors first saw the identity in meeting announcements on the venue screens. They encountered it again at the stand, in conversations with the team and on the printed materials and merchandise they took home."
+      ]
+    },
+
+    { "type": "image", "ratio": "9:5", "image": "", "imageAlt": "The dome stand with roll-up banners, a branded column and bean bags", "caption": "" },
+
+    {
+      "type": "gallery",
+      "ratio": "708:732",
+      "columns": 2,
+      "items": [
+        { "image": "", "imageAlt": "Branded hoodie on a hanger at the stand", "caption": "" },
+        {
+          "slides": [
+            { "image": "", "imageAlt": "Guest stools and a column with the logo and growth line" },
+            { "image": "", "imageAlt": "On-site branding at GASTREET" },
+            { "image": "", "imageAlt": "On-site branding at GASTREET" }
+          ]
+        },
+        {
+          "slides": [
+            { "image": "", "imageAlt": "Lounge dome with a screen showing SteadyControl HoReCa" },
+            { "image": "", "imageAlt": "On-site branding at GASTREET" },
+            { "image": "", "imageAlt": "On-site branding at GASTREET" }
+          ]
+        },
+        { "image": "", "imageAlt": "Branded floor mat with staff silhouettes and role names", "caption": "" }
+      ]
+    },
+
+    {
+      "type": "text",
+      "eyebrow": "Project details",
+      "heading": "Merchandise\nand print",
+      "paragraphs": [
+        "I designed graphics for a branded mirror, clothing, tote bags, scarves, pins, stickers, wristbands, printed materials and event screens.\nThe mirror invited guests to take photos and tag the brand in their posts. The merchandise gave them something to take home and use long after the event."
+      ]
+    },
+
+    {
+      "type": "image",
+      "ratio": "1440:975",
+      "image": "",
+      "imageAlt": "Merchandise flat lay: tote bag, T-shirt, scarf, programme, notebook, pins and pen",
+      "caption": "",
+      "info": ["Business cards", "T-shirts", "Wristbands"]
+    },
+
+    {
+      "type": "text",
+      "eyebrow": "Project details",
+      "heading": "From design\nto production",
+      "paragraphs": [
+        "Once the concept was approved, we had three weeks to deliver. Alongside the design work, I oversaw production quality. I checked colours on print proofs and reviewed test prints on T-shirts to see how the graphics looked when worn. I adjusted the placement and ruled out options that didn’t work."
+      ]
+    },
+
+    {
+      "type": "gallery",
+      "ratio": "1:1",
+      "columns": 2,
+      "items": [
+        { "image": "", "imageAlt": "T-shirt mockup with the print placement", "caption": "" },
+        { "image": "", "imageAlt": "Close-up of the print on fabric", "caption": "" },
+        { "image": "", "imageAlt": "Finished white T-shirt with silhouettes", "caption": "" },
+        { "image": "", "imageAlt": "Figma board with merchandise design iterations", "caption": "" }
+      ]
+    },
+
+    {
+      "type": "text",
+      "eyebrow": "Project details",
+      "heading": "Digital media",
+      "paragraphs": [
+        "Online posts announced private meetings between the SteadyControl HoReCa team and restaurant owners and senior managers who already used the system. Screens at the venue kept guests up to date as the programme changed. The same visual identity appeared in social posts, ads, video thumbnails and interview summaries."
+      ]
+    },
+
+    {
+      "type": "gallery",
+      "ratio": "708:536",
+      "items": [
+        { "image": "", "imageAlt": "Interview still with a meeting speaker", "caption": "" },
+        { "image": "", "imageAlt": "Post announcing the private meetings", "caption": "" }
+      ]
+    },
+
+    {
+      "type": "gallery",
+      "items": [
+        { "width": 952, "ratio": "952:634", "image": "", "imageAlt": "YouTube channel design: banner and interview covers", "caption": "" },
+        { "width": 464, "ratio": "464:634", "image": "", "imageAlt": "Post in the Telegram channel", "caption": "" }
+      ]
+    },
+
+    {
+      "type": "text",
+      "heading": "Results",
+      "lead": "At GASTREET on 4–7 June 2024, the visual identity tied together the SteadyControl HoReCa stand, the programme of meetings and interviews, and all print and digital materials.",
+      "notes": [
+        "Guests shared photos featuring the branded mirror. The team handed out all the merchandise, with wristbands and pins going first.",
+        "Reusable design templates and visual guidelines also cut preparation time for future events."
+      ]
+    },
+
+    { "type": "image", "ratio": "1440:815", "image": "", "imageAlt": "Closing screen: the SteadyControl HoReCa logo and the “People make the business” slogan over staff silhouettes", "caption": "" }
   ]
 }

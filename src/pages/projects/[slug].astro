@@ -1,6 +1,6 @@
 ---
 // Case study pages. Every file in src/data/cases/ becomes a page at /projects/<file name>/.
-// The blocks of the page follow the order of "blocks" in that file: text, image, summary, gallery.
+// The blocks of the page follow the order of "blocks" in that file: text, image, gallery, band, summary.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -9,17 +9,27 @@ import CaseHero from '../../components/case/CaseHero.astro';
 import CaseText from '../../components/case/CaseText.astro';
 import CaseSummary from '../../components/case/CaseSummary.astro';
 import CaseImage from '../../components/case/CaseImage.astro';
+import CaseBand from '../../components/case/CaseBand.astro';
 import ProjectNav from '../../components/case/ProjectNav.astro';
 import site from '../../data/site.json';
 
-type Field = { label: string; value: string };
-type Img = { image: string; imageAlt: string; caption?: string };
+type Field = { label: string; value: string; hint?: string | string[] };
+type Slide = { image: string; imageAlt?: string };
+type Img = { image?: string; imageAlt?: string; caption?: string; slides?: Slide[]; slideSeconds?: number; info?: string | string[] };
+type GalleryItem = Img & { ratio?: string; width?: number };
 type Block =
-  | { type: 'text'; heading: string; lead?: string; context?: string; paragraphs?: string[]; fields?: Field[] }
+  | { type: 'text'; heading: string; eyebrow?: string; layout?: 'wide' | 'default'; lead?: string; context?: string; paragraphs?: string[]; notes?: string[]; fields?: Field[] }
   | ({ type: 'image'; ratio: string } & Img)
   | { type: 'summary'; label: string; fields: Field[] }
-  | { type: 'gallery'; ratio: string; items: Img[] };
-type CaseData = { title: string; hero: { image: string; imageAlt: string }; meta: Field[]; blocks: Block[] };
+  | { type: 'gallery'; ratio?: string; columns?: number; items: GalleryItem[] }
+  | { type: 'band'; ratio: string; items: (Slide & { label?: string })[]; banner?: Slide & { ratio: string } };
+type CaseData = {
+  title: string;
+  breadcrumb?: string;
+  hero: { image: string; imageAlt: string; subtitle?: string };
+  meta: Field[];
+  blocks: Block[];
+};
 
 export function getStaticPaths() {
   const files = import.meta.glob<{ default: CaseData }>('../../data/cases/*.json', { eager: true });
@@ -35,39 +45,83 @@ const client = data.meta.find((m) => /client/i.test(m.label))?.value;
 const pageTitle = `${data.title}${client ? ` · ${client}` : ''} — Kaznacheevskaia Anastasia`;
 const firstText = data.blocks.find((b) => b.type === 'text') as Extract<Block, { type: 'text' }> | undefined;
 const description = firstText?.lead || site.meta.description;
+
+// Gallery columns: "width" of the items (relative, e.g. 952 and 464 from the layout) or equal columns
+const galleryColumns = (block: Extract<Block, { type: 'gallery' }>) => {
+  const cols = Math.max(1, Math.min(block.columns ?? block.items.length, block.items.length));
+  const rowItems = block.items.slice(0, cols);
+  const weighted = rowItems.every((item) => item.width && item.width > 0);
+  const weights = weighted ? rowItems.map((item) => item.width!) : rowItems.map(() => 1);
+  const total = weights.reduce((a, b) => a + b, 0);
+  return {
+    template: weights.map((wgt) => `minmax(0, ${wgt}fr)`).join(' '),
+    sizes: (i: number) => `(min-width: 768px) ${Math.round((weights[i % cols] / total) * 100)}vw, 100vw`,
+  };
+};
 ---
 <BaseLayout title={pageTitle} description={description}>
   <Header onHome={false} />
   <main id="main" class="case">
-    <CaseHero slug={slug} title={data.title} hero={data.hero} meta={data.meta} />
+    <CaseHero slug={slug} title={data.title} crumb={data.breadcrumb} hero={data.hero} meta={data.meta} />
 
     {data.blocks.map((block) => {
       if (block.type === 'text') {
-        return <CaseText heading={block.heading} lead={block.lead} context={block.context} paragraphs={block.paragraphs} fields={block.fields} />;
+        return (
+          <CaseText
+            heading={block.heading}
+            eyebrow={block.eyebrow}
+            layout={block.layout}
+            lead={block.lead}
+            context={block.context}
+            paragraphs={block.paragraphs}
+            notes={block.notes}
+            fields={block.fields}
+          />
+        );
       }
       if (block.type === 'summary') {
         return <CaseSummary label={block.label} fields={block.fields} />;
       }
       if (block.type === 'image') {
         return (
-          <div class="case-bleed">
-            <CaseImage slug={slug} ratio={block.ratio} image={block.image} imageAlt={block.imageAlt} caption={block.caption} />
+          <div class="case-media case-bleed">
+            <CaseImage
+              slug={slug}
+              ratio={block.ratio}
+              image={block.image}
+              imageAlt={block.imageAlt}
+              caption={block.caption}
+              slides={block.slides}
+              slideSeconds={block.slideSeconds}
+              info={block.info}
+            />
           </div>
         );
       }
       if (block.type === 'gallery') {
+        const cols = galleryColumns(block);
         return (
-          <div class="case-gallery" style={`--cols: ${block.items.length}`}>
-            {block.items.map((item) => (
+          <div class="case-media case-gallery" style={`--cols: ${cols.template}`}>
+            {block.items.map((item, i) => (
               <CaseImage
                 slug={slug}
-                ratio={block.ratio}
+                ratio={item.ratio || block.ratio || '1:1'}
                 image={item.image}
                 imageAlt={item.imageAlt}
                 caption={item.caption}
-                sizes={`(min-width: 768px) ${Math.round(100 / block.items.length)}vw, 100vw`}
+                slides={item.slides}
+                slideSeconds={item.slideSeconds}
+                info={item.info}
+                sizes={cols.sizes(i)}
               />
             ))}
+          </div>
+        );
+      }
+      if (block.type === 'band') {
+        return (
+          <div class="case-media">
+            <CaseBand slug={slug} ratio={block.ratio} items={block.items} banner={block.banner} />
           </div>
         );
       }
@@ -83,15 +137,15 @@ const description = firstText?.lead || site.meta.description;
 <style>
   .case { background: var(--color-bg-page); }
 
-  /* Full-width image rows, as in the layout (images run edge to edge) */
+  /* Pictures run edge to edge, as in the layout; pictures that follow each other are 24 px apart */
+  .case-media + .case-media { margin-top: var(--space-24); }
   .case-gallery {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-24);
-    padding-block: var(--space-24);
   }
   @media (min-width: 768px) {
-    .case-gallery { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+    .case-gallery { grid-template-columns: var(--cols); }
   }
   .case-bleed :global(.figure__caption),
   .case-gallery :global(.figure__caption) { padding-inline: var(--page-margin); }

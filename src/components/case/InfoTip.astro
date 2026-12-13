@@ -1,0 +1,249 @@
+---
+// "i" hint: a small dark card that fades in and slides into place (as the uiverse.io tooltip the layout refers to),
+// in the colours of the site. Mouse: shows on hover. Keyboard: shows on focus. Touch / click: tap to open, tap again
+// or anywhere else to close; Esc closes. The card is moved sideways (or under the trigger) so it never leaves the screen.
+//   variant "inline" — the trigger is text with a dashed underline and an "i" badge ("3 weeks to deliver" in the case facts)
+//   variant "icon"   — the trigger is a round "i" button (on top of a picture)
+// content: a string (one paragraph) or a list of strings (shown as a list).
+interface Props {
+  content: string | string[];
+  variant?: 'inline' | 'icon';
+  label?: string;              // accessible name of the "icon" button
+  side?: 'top' | 'bottom';     // preferred side of the card
+}
+const { content, variant = 'inline', label = 'More information', side = 'top' } = Astro.props;
+const id = `tip-${Math.random().toString(36).slice(2, 9)}`;
+const items = Array.isArray(content) ? content.filter(Boolean) : [];
+const text = Array.isArray(content) ? '' : content;
+---
+<span class:list={['tip', `tip--${variant}`]} data-tip data-prefer={side} data-side={side}>
+  <button
+    type="button"
+    class="tip__trigger"
+    aria-describedby={id}
+    aria-label={variant === 'icon' ? label : undefined}
+  >
+    {variant === 'inline' && <span class="tip__text"><slot /></span>}
+    <span class="tip__badge" aria-hidden="true">i</span>
+  </button>
+  <span class="tip__bubble" role="tooltip" id={id}>
+    {text && <span class="tip__body">{text}</span>}
+    {items.length > 0 && (
+      <span class="tip__list">
+        {items.map((item) => <span class="tip__item">{item}</span>)}
+      </span>
+    )}
+  </span>
+</span>
+
+<style>
+  .tip {
+    --tip-shift: 0px;
+    --tip-offset: 8px;
+    position: relative;
+    display: inline-flex;
+    vertical-align: top;
+  }
+
+  /* ---------- Triggers ---------- */
+  .tip__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    text-align: left;
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tip__badge {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: var(--radius-full);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out),
+      border-color var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
+  }
+
+  /* inline: "3 weeks to deliver ⓘ" */
+  .tip--inline .tip__trigger { padding-bottom: 1px; border-bottom: 1px dashed var(--color-text-link); }
+  .tip--inline .tip__badge {
+    width: 14px;
+    height: 14px;
+    background: var(--color-bg-brand);
+    color: var(--color-text-inverse);
+    font-size: 10px;
+    padding-right: 1px;
+  }
+
+  /* icon: round "i" on top of a picture; the invisible ::after makes the touch target 44 × 44 */
+  .tip--icon .tip__trigger { position: relative; }
+  .tip--icon .tip__trigger::after { content: ''; position: absolute; inset: -8px; }
+  .tip--icon .tip__badge {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--color-text-inverse);
+    background: rgb(14 18 34 / 0.88);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--color-text-inverse);
+    font-size: 14px;
+    padding-right: 1px;
+  }
+
+  /* Hover / open: the badge turns orange, like the other buttons of the site */
+  .tip.is-open .tip__badge,
+  .tip:has(.tip__trigger:focus-visible) .tip__badge {
+    background: var(--color-bg-accent);
+    border-color: var(--color-border-accent);
+    color: var(--color-text-on-accent);
+  }
+  .tip--inline.is-open .tip__trigger,
+  .tip--inline:has(.tip__trigger:focus-visible) .tip__trigger { border-bottom-color: var(--color-accent); }
+  .tip--icon.is-open .tip__badge { transform: scale(1.1); }
+  @media (hover: hover) {
+    .tip:hover .tip__badge {
+      background: var(--color-bg-accent);
+      border-color: var(--color-border-accent);
+      color: var(--color-text-on-accent);
+    }
+    .tip--inline:hover .tip__trigger { border-bottom-color: var(--color-accent); }
+    .tip--icon:hover .tip__badge { transform: scale(1.1); }
+  }
+
+  /* ---------- Card ---------- */
+  .tip__bubble {
+    position: absolute;
+    left: 50%;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    width: max-content;
+    max-width: min(320px, calc(100vw - 32px));
+    padding: var(--space-16);
+    border-radius: var(--radius-8);
+    background: var(--color-bg-brand);
+    color: var(--color-text-inverse);
+    box-shadow: 0 12px 32px rgb(8 22 80 / 0.24);
+    font-size: var(--type-label);
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-align: left;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(calc(-50% + var(--tip-shift)), var(--tip-offset));
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out), visibility 0s linear 150ms;
+  }
+  .tip[data-side='top'] .tip__bubble { bottom: calc(100% + var(--space-12)); }
+  .tip[data-side='bottom'] .tip__bubble { top: calc(100% + var(--space-12)); --tip-offset: -8px; }
+
+  .tip.is-open .tip__bubble,
+  .tip:not(.is-dismissed):has(.tip__trigger:focus-visible) .tip__bubble {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(calc(-50% + var(--tip-shift)), 0);
+    transition-delay: 0s;
+  }
+  @media (hover: hover) {
+    .tip:not(.is-dismissed):hover .tip__bubble {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(calc(-50% + var(--tip-shift)), 0);
+      transition-delay: 0s;
+    }
+  }
+  /* Esc hides the card (.is-dismissed, see the script) until the pointer or the focus leaves the trigger */
+
+  /* The list: one line per item, with the orange accent dot */
+  .tip__list { display: flex; flex-direction: column; gap: var(--space-4); }
+  .tip__item { position: relative; padding-left: var(--space-16); }
+  .tip__item::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.6em;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+  }
+</style>
+
+<script>
+  const EDGE = 16;      // minimum distance from the edges of the screen
+  const TOP_SAFE = 96;  // the fixed header covers the top of the screen
+
+  const tips = [...document.querySelectorAll<HTMLElement>('[data-tip]')];
+
+  // Put the card on the preferred side if it fits, otherwise on the other one; then move it sideways into the screen.
+  const place = (tip: HTMLElement) => {
+    const bubble = tip.querySelector<HTMLElement>('.tip__bubble');
+    if (!bubble) return;
+    tip.style.setProperty('--tip-shift', '0px');
+    const prefer = tip.dataset.prefer === 'bottom' ? 'bottom' : 'top';
+    const trigger = tip.getBoundingClientRect();
+    const height = bubble.offsetHeight + 12;
+    const fitsTop = trigger.top - height >= TOP_SAFE;
+    const fitsBottom = trigger.bottom + height <= window.innerHeight;
+    let side = prefer;
+    if (prefer === 'top' && !fitsTop && fitsBottom) side = 'bottom';
+    if (prefer === 'bottom' && !fitsBottom && fitsTop) side = 'top';
+    tip.dataset.side = side;
+
+    // The card is centred on the trigger; measure without its transform (it may still be animating)
+    const width = bubble.offsetWidth;
+    const centre = trigger.left + trigger.width / 2;
+    const left = centre - width / 2;
+    const right = centre + width / 2;
+    const viewport = document.documentElement.clientWidth;
+    let shift = 0;
+    if (left < EDGE) shift = EDGE - left;
+    else if (right > viewport - EDGE) shift = viewport - EDGE - right;
+    tip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+  };
+
+  const close = (tip: HTMLElement) => tip.classList.remove('is-open');
+
+  tips.forEach((tip) => {
+    const trigger = tip.querySelector<HTMLButtonElement>('.tip__trigger');
+    if (!trigger) return;
+
+    tip.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') place(tip); });
+    tip.addEventListener('pointerleave', () => tip.classList.remove('is-dismissed'));
+    trigger.addEventListener('focus', () => place(tip));
+    trigger.addEventListener('blur', () => tip.classList.remove('is-dismissed'));
+    trigger.addEventListener('click', () => {
+      const open = !tip.classList.contains('is-open');
+      tips.forEach((other) => other !== tip && close(other));
+      tip.classList.remove('is-dismissed');
+      if (open) { place(tip); tip.classList.add('is-open'); } else close(tip);
+    });
+  });
+
+  // Tap or click anywhere else closes an open card; Esc closes it too.
+  document.addEventListener('click', (e) => {
+    tips.forEach((tip) => { if (!tip.contains(e.target as Node)) close(tip); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    tips.forEach((tip) => {
+      if (tip.classList.contains('is-open') || tip.matches(':hover') || tip.contains(document.activeElement)) {
+        close(tip);
+        tip.classList.add('is-dismissed');
+      }
+    });
+  });
+  // Keep the cards inside the screen: hidden ones too (otherwise they widen the page), and the open one while scrolling.
+  tips.forEach(place);
+  window.addEventListener('resize', () => tips.forEach(place), { passive: true });
+  window.addEventListener('scroll', () => tips.forEach((tip) => { if (tip.classList.contains('is-open')) place(tip); }), { passive: true });
+</script>

@@ -1,0 +1,88 @@
+---
+// Dark band of the case (in the layout: the event logo versions, the arrow graphic and the strip of silhouettes).
+// A row of pictures with optional labels above them, and an optional wide strip at the bottom, cut by the band's edge.
+// Stacked on phones.
+import CaseImage from './CaseImage.astro';
+
+type Img = { image: string; imageAlt?: string; label?: string };
+interface Props {
+  slug: string;
+  ratio: string;
+  items: Img[];
+  banner?: Img & { ratio: string };
+}
+const { slug, ratio, items, banner } = Astro.props;
+const hasLabels = items.some((item) => item.label);
+---
+<section class:list={['case-band', 'on-dark', { 'case-band--banner': banner }]}>
+  <div class="case-band__inner">
+    <div class="case-band__items" style={`--cols: ${items.length}`}>
+      {items.map((item) => (
+        <div class="case-band__item">
+          {hasLabels && (
+            item.label
+              ? <p class="case-band__label">{item.label}</p>
+              : <p class="case-band__label case-band__label--empty" aria-hidden="true"></p>
+          )}
+          <CaseImage
+            slug={slug}
+            ratio={ratio}
+            image={item.image}
+            imageAlt={item.imageAlt}
+            sizes={`(min-width: 768px) ${Math.round(100 / items.length)}vw, 100vw`}
+          />
+        </div>
+      ))}
+    </div>
+    {banner && (
+      <div class="case-band__banner">
+        <CaseImage slug={slug} ratio={banner.ratio} image={banner.image} imageAlt={banner.imageAlt} sizes="(min-width: 1440px) 1296px, 100vw" />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .case-band {
+    padding-block: var(--section-pad);
+    background: var(--prim-neutral-900);
+    color: var(--color-text-inverse);
+  }
+  .case-band--banner { padding-bottom: 0; }
+  .case-band__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-48);
+    max-width: calc(var(--content-max) + 2 * var(--page-margin));
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+  .case-band__items { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-32); }
+  .case-band__item { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+  .case-band__label {
+    min-height: 1.5em;
+    color: var(--color-text-inverse-muted);
+    font-size: var(--type-ui);
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    text-align: center;
+  }
+  .case-band__label--empty { display: none; }
+
+  /* Placeholders on the dark band: a lighter shade of the band */
+  .case-band :global(.figure__frame--empty),
+  .case-band :global(.figure__placeholder) { background: var(--color-bg-inverse-raised); }
+  .case-band :global(.figure__frame--empty) { box-shadow: inset 0 0 0 1px var(--color-border-inverse); }
+
+  /* The strip runs into the bottom edge of the band: rounded at the top only */
+  .case-band__banner :global(.figure__frame) { border-radius: var(--radius-8) var(--radius-8) 0 0; }
+
+  @media (min-width: 768px) {
+    .case-band__items { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--space-24); }
+    .case-band__label--empty { display: block; }
+  }
+  @media (min-width: 1024px) {
+    .case-band__items { gap: var(--space-48); }
+  }
+</style>
