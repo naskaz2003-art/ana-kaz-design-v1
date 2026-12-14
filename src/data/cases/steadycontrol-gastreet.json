@@ -2,7 +2,7 @@
   "title": "SteadyControl HoReCa at GASTREET 2024",
   "breadcrumb": "Event design",
   "hero": {
-    "image": "",
+    "image": "Hero SC case.png",
     "imageAlt": "The SteadyControl HoReCa dome stand on the GASTREET square",
     "subtitle": "Visual identity and stand design for\nSteadyControl at GASTREET 2024"
   },
@@ -35,7 +35,7 @@
       ]
     },
 
-    { "type": "image", "ratio": "1440:963", "image": "", "imageAlt": "Event key visual: the slogan “People make the business” on a violet gradient", "caption": "" },
+    { "type": "image", "ratio": "1440:963", "image": "SC_animation_purple.png", "imageAlt": "Event key visual: the slogan “People make the business” on a violet gradient", "caption": "" },
 
     {
       "type": "text",
@@ -54,12 +54,12 @@
       "items": [
         {
           "slides": [
-            { "image": "", "imageAlt": "Event colour palette: Violet 1 #2D0856, Violet 2 #593086, Lilac gradient, Black #010101 and white" },
-            { "image": "", "imageAlt": "Pattern of SteadyControl HoReCa logos" },
-            { "image": "", "imageAlt": "A chef surrounded by five staff silhouettes" }
+            { "image": "SC_1-1_slider1_colore.png", "imageAlt": "Event colour palette: Violet 1 #2D0856, Violet 2 #593086, Lilac gradient, Black #010101 and white" },
+            { "image": "SC_1-1_slider1_print.png", "imageAlt": "Pattern of SteadyControl HoReCa logos" },
+            { "image": "SC_1-1_slider1_silouets.png", "imageAlt": "A chef surrounded by five staff silhouettes" }
           ]
         },
-        { "image": "", "imageAlt": "The dome stand with banners on the GASTREET square", "caption": "" }
+        { "image": "SC_1-1_dome.png", "imageAlt": "The dome stand with banners on the GASTREET square", "caption": "" }
       ]
     },
 
@@ -67,13 +67,13 @@
       "type": "band",
       "ratio": "400:278",
       "items": [
-        { "label": "Event logo", "image": "", "imageAlt": "“People make the business” event logo on black" },
-        { "label": "", "image": "", "imageAlt": "“People make the business” event logo on white" },
-        { "label": "Arrow graphic", "image": "", "imageAlt": "Arrow graphic: a growth line on a violet gradient" }
+        { "label": "Event logo", "image": "SC_logo-block_02.png", "imageAlt": "People make the business” event logo on black" },
+        { "label": "", "image": "SC_logo-block_03.png", "imageAlt": "People make the business” event logo on white" },
+        { "label": "Arrow graphic", "image": "SC_logo-block_04.png", "imageAlt": "Arrow graphic: a growth line on a violet gradient" }
       ],
-      "banner": { "ratio": "1296:286", "image": "", "imageAlt": "Silhouettes of hospitality staff: a waitress with a tray, a chef, the team and floor staff" }
+      "banner": { "ratio": "1296:286", "image": "SC_logo-block_01.png", "imageAlt": "Silhouettes of hospitality staff: a waitress with a tray, a chef, the team and floor staff" }
     },
-
+    
     {
       "type": "text",
       "heading": "On-site branding",
