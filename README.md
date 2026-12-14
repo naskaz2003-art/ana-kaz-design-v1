@@ -75,22 +75,28 @@ Every file in `src/data/cases/` is one case page. The file name is its address:
 `steadycontrol-gastreet.json` → https://naskaz2003-art.github.io/ana-kaz-design-v1/projects/steadycontrol-gastreet/
 (linked from the GASTREET card on the home page).
 
-The file has three parts:
+The file has these parts:
 
-- **`title`** — project title (on the hero image, in the breadcrumb and the browser tab).
-- **`hero`** — the big picture at the top (`image`, `imageAlt`).
+- **`title`** — project title (on the hero image and in the browser tab).
+- **`breadcrumb`** — the last item of the breadcrumb under the hero (*All projects / Event design*). Without it the title is shown there.
+- **`hero`** — the big picture at the top (`image`, `imageAlt`) and `subtitle`, the short description at the bottom right of the picture (`\n` starts a new line).
 - **`meta`** — the facts under the hero (*Client / brand*, *Project type*, *Year*): each is a `label` + `value`. You can change, add or remove them.
-- **`blocks`** — the page from top to bottom, in this order. Four kinds of blocks:
+- **`blocks`** — the page from top to bottom, in this order. Five kinds of blocks:
 
 | `type` | What it is | Fields |
 |---|---|---|
-| `text` | Heading on the left, text on the right | `heading`; optional `lead` (big statement), `context` (grey line), `paragraphs` (list of paragraphs), `fields` (label + value rows) |
-| `image` | One full-width picture | `ratio` (`"16:9"`, `"4:3"`, `"4:5"`, `"3:2"`, `"1:1"`), `image`, `imageAlt`, `caption` |
+| `text` | Heading on the left, text on the right | `heading`; optional `eyebrow` (small grey line above the heading, e.g. *Project details*), `layout` (`"wide"` — text column right next to the heading, as in *Brief and role*; without it the column is narrower and further right, as in *On-site branding*), `lead` (big statement), `context` (grey paragraph), `paragraphs` (body text), `notes` (smaller text, as under the lead in *Results*), `fields` (facts in a row) |
+| `image` | One full-width picture | `ratio`, `image`, `imageAlt`, `caption`; optional `slides`, `info` (see below) |
+| `gallery` | Pictures in a row (stacked on phones) | `ratio`, optional `columns` (pictures per row, e.g. `2` makes a 2 × 2 grid of 4), `items` — each with `image`, `imageAlt`, `caption`; optional `ratio` and `width` per item, `slides`, `info` |
+| `band` | Dark band: pictures with labels above them and a wide strip at the bottom (event logo, arrow graphic, silhouettes) | `ratio`, `items` — each with `label`, `image`, `imageAlt`; `banner` — `ratio`, `image`, `imageAlt`; optional `"spotlight": true` — light follows the mouse over the pictures and lights up their edge (colours: `--spot-fill`, `--spot-edge` in `CaseBand.astro`) |
 | `summary` | “Summary” row of facts | `label`, `fields` |
-| `gallery` | 2–3 pictures in a row (stacked on phones) | `ratio`, `items` — each with `image`, `imageAlt`, `caption` |
 
-- **Text:** change only the words inside the quotes. In `paragraphs` every item is a paragraph; `\n` inside an item starts a new line within the same paragraph.
-- **Photos:** put the files into `src/assets/cases/steadycontrol-gastreet/` and write the file name into `image` of the right block. While `image` is empty, a grey placeholder in the same proportions is shown (the hero placeholder is brand blue so that the white title stays readable).
+- **Text:** change only the words inside the quotes. In `paragraphs` every item is a paragraph; `\n` inside an item (or in a `heading`) starts a new line.
+- **Photos:** put the files into `src/assets/cases/steadycontrol-gastreet/` and write the file name into `image` of the right block. While `image` is empty, a grey placeholder in the same proportions is shown (the hero placeholder is brand blue so that the white title stays readable). Every placeholder already has an `imageAlt` describing the picture planned there: check it when you add the photo.
+- **Proportions (`ratio`):** `"16:9"`, `"4:3"`, `"3:2"`, `"1:1"`, `"4:5"` — or the exact size of the frame in the layout, e.g. `"1440:963"`. Photos are cropped to fill the frame.
+- **Unequal widths in one row:** give each item of a `gallery` a `width` from the layout and its own `ratio`, e.g. `{ "width": 952, "ratio": "952:634" }` and `{ "width": 464, "ratio": "464:634" }`.
+- **Slider** (several pictures in one frame that change by themselves every 2 s): instead of `image`, write `"slides": [ { "image": "…", "imageAlt": "…" }, … ]`. To change the speed, add `"slideSeconds": 4`. A small pause button appears in the corner (on hover with a mouse); with “reduce motion” turned on, the slider does not play by itself.
+- **Hints (“i”):** a fact in `fields` can have a `"hint"` — its value gets a dashed underline and an “i”, and the hint text appears on hover (on phones: on tap). A picture can have an `"info"` — an “i” button in its top right corner. Both take a text (`"…"`) or a list (`["Business cards", "T-shirts"]`).
 - **Captions:** hidden in the layout; write text into `caption` and it appears under the picture.
 - **Order / more pictures:** move, copy or delete whole blocks `{ … }` (keep the commas between them).
 - **Previous / Next project** at the bottom are taken automatically from the order of cards in `projects.json`. They become clickable when those cards get a `url`.
@@ -125,8 +131,8 @@ npm run preview
 ```
 
 - Requires Node 22.23.4 or newer.
-- Structure: `src/pages/index.astro` (home) and `src/pages/projects/[slug].astro` (one page per file in `src/data/cases/`) → `src/components/` (Header, Hero, SelectedWork, ProjectCard, About, Footer, BackToTop, Icon, Logo) and `src/components/case/` (CaseHero, CaseText, CaseSummary, CaseImage, InfoField, ProjectNav).
-- No frameworks on the client: the header state, mobile menu, slideshow and back-to-top button are small inline scripts.
+- Structure: `src/pages/index.astro` (home) and `src/pages/projects/[slug].astro` (one page per file in `src/data/cases/`) → `src/components/` (Header, Hero, SelectedWork, ProjectCard, About, Footer, BackToTop, Icon, Logo) and `src/components/case/` (CaseHero, CaseText, CaseSummary, CaseImage, CaseBand, InfoField, InfoTip, ProjectNav).
+- No frameworks on the client: the header state, mobile menu, slideshows, “i” hints and back-to-top button are small inline scripts.
 - `design-tokens/figma-variables.json` is the raw export of the Figma variables; `src/styles/tokens.css` was generated from it, names match the Figma Dev Mode code syntax.
 - Deploy: `.github/workflows/deploy.yml` builds on every push to `main` and publishes `dist/` to the `gh-pages` branch. In the repository settings, **Pages → Source** must be *Deploy from a branch*, branch `gh-pages`, folder `/ (root)`.
 - If you connect your own domain later, set `site` to it in `astro.config.mjs` and remove `base`.

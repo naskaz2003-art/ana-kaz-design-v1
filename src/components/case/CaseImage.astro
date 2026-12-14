@@ -1,44 +1,173 @@
 ---
 // "Figure" + "Image placeholder" components. Shows the photo when a file name is set in the case data file,
 // otherwise a grey placeholder in the same proportions. Optional caption under the image.
+// slides: several pictures in one frame that change by themselves ("slider" in the layout: every 2 s, 0.3 s cross-fade).
+//   They do not play with "reduce motion" turned on, stop while off screen, and can be paused with the small button.
+// info: an "i" button in the top right corner that shows a short text or list (see InfoTip).
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import Icon from '../Icon.astro';
+import InfoTip from './InfoTip.astro';
 
+type Slide = { image: string; imageAlt?: string };
 interface Props {
   slug: string;
-  ratio: string;          // "16:9", "4:5", "4:3", "3:2", "1:1"
+  ratio: string;          // "16:9", "4:5", "4:3", "3:2", "1:1" or exact sizes from the layout, e.g. "1440:963"
   image?: string;
   imageAlt?: string;
   caption?: string;
+  slides?: Slide[];
+  slideSeconds?: number;
+  info?: string | string[];
+  infoLabel?: string;
   sizes?: string;
   class?: string;
 }
-const { slug, ratio, image = '', imageAlt = '', caption = '', sizes = '100vw', class: className } = Astro.props;
+const {
+  slug, ratio, image = '', imageAlt = '', caption = '', slides = [], slideSeconds = 2,
+  info, infoLabel = 'What was made', sizes = '100vw', class: className,
+} = Astro.props;
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/cases/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
-const img = image ? files[`../../assets/cases/${slug}/${image}`]?.default : undefined;
+const fileFor = (name: string) => (name ? files[`../../assets/cases/${slug}/${name}`]?.default : undefined);
 const [w, h] = ratio.split(':').map(Number);
+
+const isSlider = slides.length > 1;
+const frames = (slides.length > 0 ? slides : [{ image, imageAlt }]).map((s) => ({ img: fileFor(s.image), alt: s.imageAlt ?? '' }));
+const empty = frames.every((f) => !f.img);
+const hasInfo = Array.isArray(info) ? info.length > 0 : Boolean(info);
 ---
 <figure class:list={['figure', className]}>
-  <div class="figure__frame" style={`aspect-ratio: ${w} / ${h}`}>
-    {img ? (
-      <Image src={img} alt={imageAlt} widths={[480, 800, 1200, 1600, 2400, 2880]} sizes={sizes} class="figure__image" />
-    ) : (
-      <div class="figure__placeholder" role="img" aria-label={imageAlt || undefined}></div>
+  <div
+    class:list={['figure__frame', { 'figure__frame--empty': empty, 'figure__frame--slider': isSlider }]}
+    style={`aspect-ratio: ${w} / ${h}`}
+    {...(isSlider ? { 'data-slider': '', 'data-slide-ms': slideSeconds * 1000, 'aria-roledescription': 'carousel', role: 'group', 'aria-label': 'Slideshow' } : {})}
+  >
+    {frames.map((f, i) => {
+      const picture = f.img ? (
+        <Image src={f.img} alt={f.alt} widths={[480, 800, 1200, 1600, 2400, 2880]} sizes={sizes} class="figure__image" />
+      ) : (
+        <div class="figure__placeholder" role="img" aria-label={f.alt || undefined}></div>
+      );
+      return isSlider ? (
+        <div
+          class:list={['figure__slide', { 'is-active': i === 0 }]}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${i + 1} of ${frames.length}`}
+          aria-hidden={i === 0 ? undefined : 'true'}
+        >
+          {picture}
+        </div>
+      ) : picture;
+    })}
+    {isSlider && (
+      <button class="figure__pause" type="button" aria-label="Pause slideshow">
+        <Icon name="pause" class="figure__icon-pause" />
+        <Icon name="play" class="figure__icon-play" />
+      </button>
     )}
   </div>
+  {hasInfo && (
+    <div class="figure__info">
+      <InfoTip content={info!} variant="icon" side="bottom" label={infoLabel} />
+    </div>
+  )}
   {caption && <figcaption class="figure__caption">{caption}</figcaption>}
 </figure>
 
 <style>
-  .figure { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+  .figure { position: relative; display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
   .figure__frame {
     position: relative;
     width: 100%;
     border-radius: var(--radius-8);
     overflow: hidden;
-    background: var(--color-bg-placeholder);
   }
+  .figure__frame--empty { background: var(--color-bg-placeholder); }
   .figure__frame :global(.figure__image) { width: 100%; height: 100%; max-width: none; object-fit: cover; }
-  .figure__placeholder { width: 100%; height: 100%; }
+  .figure__placeholder { width: 100%; height: 100%; background: var(--color-bg-placeholder); }
   .figure__caption { color: var(--color-text-secondary); font-size: var(--type-label); line-height: 1.5; }
+
+  /* Slider: pictures stacked, cross-fade */
+  .figure__slide { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms var(--ease-out); }
+  .figure__slide.is-active { opacity: 1; }
+
+  /* Pause / play: a small round button in the corner — always there on touch screens, on hover or focus with a mouse */
+  .figure__pause {
+    position: absolute;
+    right: var(--space-12);
+    bottom: var(--space-12);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-border-inverse);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-scrim-2);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--color-text-inverse);
+    transition: opacity var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out),
+      border-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
+  }
+  .figure__pause::after { content: ''; position: absolute; inset: -4px; }
+  .figure__pause :global(.icon) { width: 20px; height: 20px; }
+  .figure__pause :global(.figure__icon-play) { display: none; }
+  .figure__frame[data-paused] .figure__pause :global(.figure__icon-pause) { display: none; }
+  .figure__frame[data-paused] .figure__pause :global(.figure__icon-play) { display: block; }
+  .figure__frame:not([data-ready]) .figure__pause { display: none; }
+  @media (hover: hover) {
+    .figure__pause { opacity: 0; }
+    .figure__frame:hover .figure__pause,
+    .figure__pause:focus-visible,
+    .figure__frame[data-paused] .figure__pause { opacity: 1; }
+    .figure__pause:hover { background: var(--color-bg-accent); border-color: var(--color-border-accent); color: var(--color-text-on-accent); }
+  }
+  .figure__pause:focus-visible { outline-color: var(--color-text-inverse); }
+
+  /* "i" in the top right corner of the picture */
+  .figure__info { position: absolute; top: var(--space-16); right: var(--space-16); z-index: 2; display: flex; }
 </style>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((frame) => {
+    const slides = [...frame.querySelectorAll<HTMLElement>('.figure__slide')];
+    const button = frame.querySelector<HTMLButtonElement>('.figure__pause');
+    if (slides.length < 2 || !button) return;
+    const duration = Number(frame.dataset.slideMs) || 2000;
+
+    let current = 0;
+    let timer = 0;
+    let userPaused = reduceMotion.matches;
+    let offscreen = true;
+
+    const running = () => !userPaused && !offscreen && !document.hidden;
+
+    const show = (index: number) => {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === current);
+        if (i === current) slide.removeAttribute('aria-hidden'); else slide.setAttribute('aria-hidden', 'true');
+      });
+    };
+
+    const sync = () => {
+      window.clearInterval(timer);
+      timer = 0;
+      if (running()) timer = window.setInterval(() => show(current + 1), duration + 300);
+      if (userPaused) frame.dataset.paused = ''; else delete frame.dataset.paused;
+      button.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+    };
+
+    button.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+    document.addEventListener('visibilitychange', sync);
+    reduceMotion.addEventListener('change', (e) => { userPaused = e.matches; sync(); });
+    new IntersectionObserver(([entry]) => { offscreen = !entry.isIntersecting; sync(); }).observe(frame);
+
+    frame.dataset.ready = '';
+    sync();
+  });
+</script>

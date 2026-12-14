@@ -1,12 +1,18 @@
 ---
 // "Info field" component: thin top rule, italic label, value. Tone=Light on page background, Tone=Dark in the case hero.
+// Optional hint: the value gets a dashed underline and an "i" badge that shows the hint (see InfoTip).
 // Use inside a <dl>.
-interface Props { label: string; value: string; tone?: 'light' | 'dark' }
-const { label, value, tone = 'light' } = Astro.props;
+import InfoTip from './InfoTip.astro';
+
+interface Props { label: string; value: string; hint?: string | string[]; tone?: 'light' | 'dark' }
+const { label, value, hint, tone = 'light' } = Astro.props;
+const hasHint = Array.isArray(hint) ? hint.length > 0 : Boolean(hint);
 ---
 <div class:list={['info', `info--${tone}`]}>
   <dt class="info__label">{label}</dt>
-  <dd class="info__value">{value}</dd>
+  <dd class="info__value">
+    {hasHint ? <InfoTip content={hint!}>{value}</InfoTip> : value}
+  </dd>
 </div>
 
 <style>

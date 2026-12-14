@@ -1,35 +1,47 @@
 ---
-// Text section of a case ("03 · Challenge and context", "05 · Design system and solution"):
-// heading on the left, text column on the right (desktop); one column on mobile.
-// Optional parts: lead (big statement), context (grey line), paragraphs (body text), fields (info fields).
+// Text section of a case: heading on the left, text column on the right (desktop); one column on mobile.
+// layout "wide" — the text column starts right after the heading column (Brief and role, Design system and solution);
+// default — the text column is narrower and set further right (On-site branding, Merchandise and print, Results).
+// Optional parts: eyebrow (small grey line above the heading), lead (big statement), context (grey paragraph),
+// paragraphs (body text), notes (smaller text under the lead), fields (facts in a row, an optional "hint" each).
+// "\n" in the heading or in a paragraph starts a new line.
 import InfoField from './InfoField.astro';
 
 interface Props {
   heading: string;
+  eyebrow?: string;
+  layout?: 'wide' | 'default';
   lead?: string;
   context?: string;
   paragraphs?: string[];
-  fields?: { label: string; value: string }[];
+  notes?: string[];
+  fields?: { label: string; value: string; hint?: string | string[] }[];
 }
-const { heading, lead, context, paragraphs = [], fields = [] } = Astro.props;
-const wide = Boolean(lead);
+const { heading, eyebrow, layout = 'default', lead, context, paragraphs = [], notes = [], fields = [] } = Astro.props;
+const lines = (text: string) => text.split('\n');
 ---
-<section class:list={['case-text', { 'case-text--wide': wide }]}>
+<section class:list={['case-text', { 'case-text--wide': layout === 'wide' }]}>
   <div class="case-text__inner">
-    <h2 class="case-text__heading t-h2">{heading}</h2>
+    <div class="case-text__title">
+      {eyebrow && <p class="section-label">{eyebrow}</p>}
+      <h2 class="case-text__heading t-h2">{lines(heading).map((line, i) => (<>{i > 0 && <br />}{line}</>))}</h2>
+    </div>
     <div class="case-text__body">
       {lead && <p class="case-text__lead">{lead}</p>}
       {context && <p class="case-text__context">{context}</p>}
       {paragraphs.length > 0 && (
         <div class="case-text__paragraphs">
-          {paragraphs.map((p) => (
-            <p>{p.split('\n').map((line, i) => (<>{i > 0 && <br />}{line}</>))}</p>
-          ))}
+          {paragraphs.map((p) => <p>{lines(p).map((line, i) => (<>{i > 0 && <br />}{line}</>))}</p>)}
+        </div>
+      )}
+      {notes.length > 0 && (
+        <div class="case-text__notes">
+          {notes.map((p) => <p>{lines(p).map((line, i) => (<>{i > 0 && <br />}{line}</>))}</p>)}
         </div>
       )}
       {fields.length > 0 && (
         <dl class="case-text__fields">
-          {fields.map((f) => <InfoField label={f.label} value={f.value} />)}
+          {fields.map((f) => <InfoField label={f.label} value={f.value} hint={f.hint} />)}
         </dl>
       )}
     </div>
@@ -37,20 +49,28 @@ const wide = Boolean(lead);
 </section>
 
 <style>
-  .case-text { padding-block: var(--section-pad); background: var(--color-bg-page); }
+  .case-text {
+    padding-top: var(--section-pad);
+    padding-bottom: calc(var(--section-pad) * 0.75);
+    background: var(--color-bg-page);
+  }
+  /* Two text sections in a row read as one: no extra space between them */
+  .case-text + .case-text { padding-top: 0; }
+
   .case-text__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-32);
+    gap: var(--space-24) var(--space-32);
     max-width: calc(var(--content-max) + 2 * var(--page-margin));
     margin-inline: auto;
     padding-inline: var(--page-margin);
   }
-  .case-text__body { display: flex; flex-direction: column; gap: var(--space-32); min-width: 0; }
+  .case-text__title { display: flex; flex-direction: column; gap: var(--space-12); }
+  .case-text__body { display: flex; flex-direction: column; gap: var(--space-24); min-width: 0; }
 
-  /* Lead: Mobile/H3 (medium 20) → AK/Desktop/Lead (regular 32/40) */
+  /* Lead: Mobile/H3 (medium 20/25) */
   .case-text__lead {
-    font-size: clamp(20px, 15.5px + 1.146vw, 32px);
+    font-size: 20px;
     font-weight: 500;
     line-height: 1.25;
     letter-spacing: -0.005em;
@@ -63,11 +83,15 @@ const wide = Boolean(lead);
   }
   .case-text__paragraphs { font-size: var(--type-body-l); line-height: 1.5; }
   .case-text__paragraphs p + p { margin-top: 1.5em; }
-  .case-text__fields { display: flex; flex-direction: column; gap: var(--space-24); margin: 0; }
+  .case-text__notes { font-size: var(--type-body); line-height: 1.5; }
+  .case-text__notes p + p { margin-top: var(--space-8); }
+
+  .case-text__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); margin: 0; }
 
   @media (min-width: 768px) {
     .case-text__context,
     .case-text__paragraphs { letter-spacing: -0.005em; }
+    .case-text__fields { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
   }
 
   @media (min-width: 1024px) {
@@ -75,10 +99,10 @@ const wide = Boolean(lead);
       grid-template-columns: minmax(0, 416fr) minmax(0, 746fr);
       column-gap: clamp(var(--space-48), 9.3vw, 134px);
     }
+    .case-text:not(.case-text--wide) .case-text__body { max-width: 636px; }
     .case-text--wide .case-text__inner {
       grid-template-columns: minmax(0, 416fr) minmax(0, 856fr);
       column-gap: var(--layout-gutter-desktop);
     }
-    .case-text__lead { font-weight: 400; letter-spacing: 0; }
   }
 </style>
