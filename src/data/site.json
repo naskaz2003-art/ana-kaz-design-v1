@@ -4,47 +4,62 @@
     "description": "Communication designer. 4+ years in brand and digital design.",
     "lang": "en"
   },
-
   "links": {
     "resume": "https://drive.google.com/file/d/145h19iCb3N9rYyh0a_99KJzJEI1RTxR_/view?usp=sharing",
-    "telegram": "",
+    "telegram": "https://t.me/ana_kaz_design",
     "behance": "https://www.behance.net/ana-kaz-design",
     "linkedin": "https://www.linkedin.com/in/ana-kaz-design/",
-    "email": ""
+    "email": "mailto:nnnnstya1@mail.ru"
   },
-
   "nav": {
     "portfolio": "Portfolio",
     "resume": "Resume",
     "contacts": "Contacts"
   },
-
   "hero": {
     "nameFirstLine": "Kaznacheevskaia",
     "nameSecondLine": "Anastasia",
-    "role": ["Communication designer.", "4+ years in brand and digital design."],
+    "role": [
+      "Communication designer.",
+      "4+ years in brand and digital design."
+    ],
     "button": "Write me",
     "slideSeconds": 5
   },
-
   "work": {
     "label": "Selected projects"
   },
-
   "about": {
     "label": "About me",
-    "statement": "I build clear visual systems that",
-    "statementAccent": "connect brands with people.",
-    "facets": { "top": "Audience", "left": "Visuals", "right": "Business" },
-    "brandsLabel": "Selected brand experience",
-    "brands": [
-      { "name": "ectoControl", "logo": "ectocontrol.svg" },
-      { "name": "Beget", "logo": "beget.svg" },
-      { "name": "SteadyControl HORECA", "logo": "steadycontrol-horeca.svg" }
+    "name": "Anastasia Kaznacheevskaya",
+    "role": "Communication designer",
+    "photo": "",
+    "photoAlt": "Anastasia Kaznacheevskaya",
+    "intro": "I’ve worked in visual communication for over four years, creating brand identities, print and digital materials, and event graphics for brands including SteadyControl HoReCa, EctoControl and Beget. I work with marketing teams to develop concepts and see them through production. Each project starts with the brand’s personality and business goals. I pay close attention to the details, from typography and original illustrations to how the final design looks on screen, on fabric or on paper.",
+    "highlights": [
+      {
+        "value": "4+",
+        "label": "years in design"
+      },
+      {
+        "value": "Digital and print",
+        "label": "one visual language"
+      },
+      {
+        "value": "Branding",
+        "label": "identity and graphics"
+      }
     ],
+    "experienceLabel": "Experience",
+    "experience": [
+      "I develop a single concept across catalogues, social posts, merchandise, screens and event spaces. I also work with 3D, augmented reality and motion graphics.",
+      "I work directly with marketers and copywriters to create visuals that reflect each brand’s personality and support its marketing strategy.",
+      "I trained in art and education and have experience as a mentor. I’m now exploring how AI can automate repetitive tasks in my design workflow."
+    ],
+    "contactButton": "Discuss a project",
+    "resumeLink": "Resume",
     "resumeButton": "Download resume"
   },
-
   "footer": {
     "statement": "Let’s create something",
     "statementAccent": "together.",

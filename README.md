@@ -19,7 +19,7 @@ All the content is in a few small data files. You can edit them right on GitHub:
 | Project cards: order, client, category, year, title, case link, cover | `src/data/projects.json` |
 | Case pages: texts, project facts, photos | `src/data/cases/<case>.json` + photos in `src/assets/cases/<case>/` |
 | Hero slideshow: slides, their labels and photos, slide time | `src/data/slides.json` (time: `site.json` → `hero.slideSeconds`) |
-| Client logos in “Selected brand experience” | `src/assets/brands/` + `site.json` → `about.brands` |
+| Portrait in “About me” | `src/assets/about/` + `site.json` → `about.photo` |
 | Colours, spacing, radii (design tokens from Figma) | `src/styles/tokens.css` |
 
 ### Links
@@ -37,7 +37,7 @@ In `src/data/site.json`:
 ```
 
 - An **empty** value (`""`) means the link has not been added yet: the button or link is shown as in the layout but does nothing. No fake `#` links.
-- `resume` is used by four places at once: *Resume* in the header, *Download resume* (About and mobile menu), *Resume / CV* in the footer.
+- `resume` is used by four places at once: *Resume* in the header, *Resume* (About), *Download resume* (mobile menu), *Resume / CV* in the footer.
 - `email` is just the address; the site makes the `mailto:` link and shows the address in the footer instead of the placeholder.
 - To host the resume file on this site, put the PDF into the folder `public/` (for example `public/resume.pdf`) and write just the file name: `"resume": "resume.pdf"`.
 - Links to other sites open in a new tab.
@@ -105,7 +105,7 @@ The file has these parts:
 
 ### Texts
 
-All home page texts are in `src/data/site.json`. Accent parts (orange words) are separate fields: `statementAccent` in About and in the footer.
+All home page texts are in `src/data/site.json`. Accent parts (orange words) are separate fields: `statementAccent` in the footer. In About: `highlights` are the three blue cards, `experience` is the numbered list.
 Keep the quotes and commas as they are; only change the words inside the quotes.
 
 ---
@@ -131,7 +131,7 @@ npm run preview
 ```
 
 - Requires Node 22.23.4 or newer.
-- Structure: `src/pages/index.astro` (home) and `src/pages/projects/[slug].astro` (one page per file in `src/data/cases/`) → `src/components/` (Header, Hero, SelectedWork, ProjectCard, About, FacetsDiagram, Footer, BackToTop, Icon, Logo) and `src/components/case/` (CaseHero, CaseText, CaseSummary, CaseImage, CaseBand, InfoField, InfoTip, ProjectNav).
+- Structure: `src/pages/index.astro` (home) and `src/pages/projects/[slug].astro` (one page per file in `src/data/cases/`) → `src/components/` (Header, Hero, SelectedWork, ProjectCard, About, Footer, BackToTop, Icon, Logo) and `src/components/case/` (CaseHero, CaseText, CaseSummary, CaseImage, CaseBand, InfoField, InfoTip, ProjectNav).
 - No frameworks on the client: the header state, mobile menu, slideshows, “i” hints and back-to-top button are small inline scripts.
 - `design-tokens/figma-variables.json` is the raw export of the Figma variables; `src/styles/tokens.css` was generated from it, names match the Figma Dev Mode code syntax.
 - Deploy: `.github/workflows/deploy.yml` builds on every push to `main` and publishes `dist/` to the `gh-pages` branch. In the repository settings, **Pages → Source** must be *Deploy from a branch*, branch `gh-pages`, folder `/ (root)`.

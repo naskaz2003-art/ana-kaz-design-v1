@@ -1,37 +1,67 @@
 ---
-// "About" section: facets diagram, statement, selected brand experience and "Download resume".
-import FacetsDiagram from './FacetsDiagram.astro';
+// "About" section: portrait on the left; name, role, intro, three highlights, experience list and two actions on the right.
+// Texts: src/data/site.json → about. Portrait: src/assets/about/ (file name in about.photo; a placeholder while empty).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
 import SmartLink from './SmartLink.astro';
 import site from '../data/site.json';
 import { linkFor } from '../lib/links';
 
 const about = site.about;
-const logos = import.meta.glob<string>('../assets/brands/*.svg', { eager: true, query: '?url', import: 'default' });
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/about/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const photo = about.photo ? photos[`../assets/about/${about.photo}`]?.default : undefined;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <section id="about" class="about" aria-labelledby="about-title">
   <div class="container about__grid">
-    <h2 id="about-title" class="section-label about__label">{about.label}</h2>
-    <p class="t-h2 about__statement">
-      {about.statement} <span class="accent-text">{about.statementAccent}</span>
-    </p>
-    <div class="about__diagram">
-      <FacetsDiagram top={about.facets.top} left={about.facets.left} right={about.facets.right} />
+    <div class="about__photo">
+      {photo
+        ? <Image src={photo} alt={about.photoAlt} widths={[360, 540, 720, 960]} sizes="(min-width: 1024px) 360px, 160px" />
+        : <div class="about__placeholder" role="img" aria-label={about.photoAlt}></div>}
     </div>
-    <div class="about__brands">
-      <p class="about__brands-label t-label">{about.brandsLabel}</p>
-      <ul class="about__logos" role="list">
-        {about.brands.map((brand) => {
-          const src = logos[`../assets/brands/${brand.logo}`];
-          return src ? <li><img src={src} alt={brand.name} height="30" loading="lazy" decoding="async" /></li> : null;
-        })}
+
+    <div class="about__content">
+      <p class="section-label">{about.label}</p>
+
+      <div class="about__heading">
+        <h2 id="about-title" class="t-h2">{about.name}</h2>
+        <p class="about__role">{about.role}</p>
+      </div>
+
+      <p class="about__intro">{about.intro}</p>
+
+      <ul class="about__highlights" role="list">
+        {about.highlights.map((h) => (
+          <li class="about__highlight">
+            <span class="about__highlight-value t-h3">{h.value}</span>
+            <span class="about__highlight-label">{h.label}</span>
+          </li>
+        ))}
       </ul>
-    </div>
-    <div class="about__actions">
-      <SmartLink class="button button--primary" href={linkFor('resume')}>
-        {about.resumeButton}
-        <Icon name="arrow-down" />
-      </SmartLink>
+
+      <div class="about__experience">
+        <p class="section-label">{about.experienceLabel}</p>
+        <ol class="about__list" role="list">
+          {about.experience.map((item, i) => (
+            <li class="about__item">
+              <span class="about__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="about__actions">
+        <a class="button button--primary" href={`${base}#contacts`}>
+          {about.contactButton}
+          <Icon name="arrow-up-right" />
+        </a>
+        <SmartLink class="about__resume" href={linkFor('resume')}>
+          {about.resumeLink}
+          <Icon name="arrow-down" />
+        </SmartLink>
+      </div>
     </div>
   </div>
 </section>
@@ -41,57 +71,69 @@ const logos = import.meta.glob<string>('../assets/brands/*.svg', { eager: true, 
     padding-block: var(--section-pad);
     background: var(--color-bg-surface);
   }
+  .about__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-48); }
 
-  /* Mobile / tablet: one column in the order of the mobile layout */
-  .about__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-32);
-  }
-  .about__diagram { justify-self: center; width: min(100%, 324px); }
+  .about__photo { width: min(50%, 160px); aspect-ratio: 3 / 4; border-radius: var(--radius-8); overflow: hidden; }
+  .about__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .about__placeholder { width: 100%; height: 100%; background: var(--color-bg-placeholder); }
 
-  .about__brands {
+  .about__content { display: flex; flex-direction: column; gap: var(--space-32); min-width: 0; }
+  .about__heading { display: flex; flex-direction: column; gap: var(--space-8); }
+  .about__role,
+  .about__intro { color: var(--color-text-secondary); font-size: var(--type-body-l); line-height: 1.2; }
+  .about__intro { text-wrap: pretty; }
+
+  .about__highlights { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+  .about__highlight {
     display: flex;
     flex-direction: column;
-    gap: var(--space-24);
-    padding: var(--space-16);
-    border: 1px solid var(--color-border-default);
+    gap: var(--space-8);
+    padding: var(--space-24);
     border-radius: var(--radius-8);
+    background: var(--color-bg-tint);
   }
-  .about__brands-label { color: var(--color-text-secondary); }
-  .about__logos {
+  .about__highlight-value { color: var(--color-text-brand); }
+  .about__highlight-label { color: var(--color-text-secondary); font-size: var(--type-body); line-height: 1.5; }
+
+  .about__experience { display: flex; flex-direction: column; gap: var(--space-12); }
+  .about__item {
     display: flex;
-    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-24);
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--color-border-default);
+    font-size: var(--type-body);
+    line-height: 1.5;
+  }
+  .about__item + .about__item { margin-top: var(--space-12); }
+  .about__num { flex: none; min-width: 1.4em; color: var(--color-text-accent); }
+
+  .about__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-32); }
+  .about__resume {
+    display: inline-flex;
     align-items: center;
-    gap: var(--space-24) var(--space-32);
+    gap: var(--space-4);
+    color: var(--color-text-brand);
+    font-size: var(--type-ui);
+    line-height: 1.2;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: color var(--dur-hover) var(--ease-out), text-decoration-color var(--dur-hover) var(--ease-out);
   }
-  .about__logos img { height: 21px; width: auto; }
+  .about__resume :global(.icon) { width: 16px; height: 16px; }
+  @media (hover: hover) {
+    .about__resume:hover { color: var(--color-text-accent); text-decoration-color: currentColor; }
+  }
 
-  /* Desktop: diagram on the left, text column on the right */
+  @media (min-width: 768px) {
+    .about__highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-16); }
+  }
+
+  /* Desktop: portrait 360 px on the left, content on the right (360 + 80 + 856 in the layout) */
   @media (min-width: 1024px) {
-    .about__grid {
-      grid-template-columns: minmax(0, 416fr) minmax(0, 746fr);
-      grid-template-rows: auto auto auto 1fr;
-      grid-template-areas:
-        'diagram label'
-        'diagram statement'
-        'diagram brands'
-        'diagram actions';
-      column-gap: clamp(var(--space-48), 9.3vw, 134px);
-      row-gap: var(--space-32);
-    }
-    .about__label { grid-area: label; }
-    .about__statement { grid-area: statement; }
-    .about__diagram { grid-area: diagram; justify-self: start; align-self: start; width: min(100%, 360px); }
-    .about__brands { grid-area: brands; justify-self: start; }
-    .about__logos img { height: 30px; }
-    .about__actions { grid-area: actions; }
-  }
-
-  /* Wide screens: label and logos in one row, as in the desktop layout */
-  @media (min-width: 1340px) {
-    .about__brands { flex-direction: row; align-items: center; gap: var(--space-64); }
-    .about__brands-label { max-width: 108px; }
-    .about__logos { gap: var(--space-24) var(--space-64); }
+    .about__grid { grid-template-columns: minmax(0, 360fr) minmax(0, 856fr); column-gap: clamp(var(--space-48), 5.6vw, 80px); }
+    /* The portrait stays in view while the text scrolls (below the fixed header), then leaves with the block */
+    .about__photo { position: sticky; top: 112px; width: 100%; align-self: start; }
   }
 </style>

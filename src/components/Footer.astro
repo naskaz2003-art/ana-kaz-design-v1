@@ -9,7 +9,7 @@ import { linkFor, homeHref } from '../lib/links';
 interface Props { onHome?: boolean }
 const { onHome = true } = Astro.props;
 const f = site.footer;
-const email = site.links.email.trim();
+const email = site.links.email.trim().replace(/^mailto:/i, '');
 ---
 <footer id="contacts" class="footer on-dark">
   <div class="container footer__inner">
