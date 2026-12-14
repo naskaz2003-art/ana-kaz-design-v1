@@ -200,7 +200,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .icon-button .icon { width: 20px; height: 20px; }
 .icon-button--dark { border-color: var(--color-border-inverse); color: var(--color-text-inverse); }
-.icon-button--light { border-color: var(--color-border-brand); color: var(--color-text-brand); }
+.icon-button--light { border-color: #6774A2; color: var(--color-text-brand); }
 @media (hover: hover) {
   a.icon-button:hover,
   button.icon-button:hover {
