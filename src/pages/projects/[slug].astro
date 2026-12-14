@@ -22,7 +22,7 @@ type Block =
   | ({ type: 'image'; ratio: string } & Img)
   | { type: 'summary'; label: string; fields: Field[] }
   | { type: 'gallery'; ratio?: string; columns?: number; items: GalleryItem[] }
-  | { type: 'band'; ratio: string; items: (Slide & { label?: string })[]; banner?: Slide & { ratio: string } };
+  | { type: 'band'; ratio: string; items: (Slide & { label?: string })[]; banner?: Slide & { ratio: string }; spotlight?: boolean };
 type CaseData = {
   title: string;
   breadcrumb?: string;
@@ -121,7 +121,7 @@ const galleryColumns = (block: Extract<Block, { type: 'gallery' }>) => {
       if (block.type === 'band') {
         return (
           <div class="case-media">
-            <CaseBand slug={slug} ratio={block.ratio} items={block.items} banner={block.banner} />
+            <CaseBand slug={slug} ratio={block.ratio} items={block.items} banner={block.banner} spotlight={block.spotlight} />
           </div>
         );
       }

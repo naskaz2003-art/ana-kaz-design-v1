@@ -66,6 +66,7 @@
     {
       "type": "band",
       "ratio": "400:278",
+      "spotlight": true,
       "items": [
         { "label": "Event logo", "image": "", "imageAlt": "“People make the business” event logo on black" },
         { "label": "", "image": "", "imageAlt": "“People make the business” event logo on white" },
