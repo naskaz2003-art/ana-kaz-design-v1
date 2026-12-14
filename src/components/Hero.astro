@@ -5,18 +5,21 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
-import site from '../data/site.json';
+import { localeFrom, getSite } from '../lib/i18n';
 import slides from '../data/slides.json';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/hero/*.{jpg,jpeg,png,webp,avif}', { eager: true });
 const imageFor = (name: string) => (name ? files[`../assets/hero/${name}`]?.default : undefined);
+const site = getSite(localeFrom(Astro.url));
 const hero = site.hero;
+const ui = site.ui;
+const fill = (t: string, n: number) => t.replace('{n}', String(n)).replace('{total}', String(slides.length));
 ---
 <section
   id="top"
   class="hero on-dark"
   aria-roledescription="carousel"
-  aria-label="Selected projects slideshow"
+  aria-label={ui.heroSlideshow}
   data-slide-ms={hero.slideSeconds * 1000}
 >
   <div class="hero__slides" aria-live="off">
@@ -27,7 +30,7 @@ const hero = site.hero;
           class:list={['hero__slide', { 'is-active': i === 0 }]}
           role="group"
           aria-roledescription="slide"
-          aria-label={`${i + 1} of ${slides.length}: ${slide.label}`}
+          aria-label={`${fill(ui.slideOf, i + 1)}: ${slide.label}`}
           aria-hidden={i === 0 ? undefined : 'true'}
         >
           {img ? (
@@ -64,12 +67,12 @@ const hero = site.hero;
     </div>
 
     <div class="hero__controls">
-      <div class="hero__indicators" role="group" aria-label="Choose a slide">
+      <div class="hero__indicators" role="group" aria-label={ui.chooseSlide}>
         {slides.map((slide, i) => (
           <button
             class:list={['hero__indicator', { 'is-current': i === 0 }]}
             type="button"
-            aria-label={`Show slide ${i + 1}: ${slide.label}`}
+            aria-label={`${fill(ui.showSlide, i + 1)}: ${slide.label}`}
             aria-current={i === 0 ? 'true' : undefined}
             data-index={i}
           >
@@ -78,7 +81,7 @@ const hero = site.hero;
           </button>
         ))}
       </div>
-      <button class="icon-button icon-button--dark hero__pause" type="button" aria-label="Pause slideshow">
+      <button class="icon-button icon-button--dark hero__pause" type="button" aria-label={ui.pauseSlideshow} data-label-pause={ui.pauseSlideshow} data-label-play={ui.playSlideshow}>
         <Icon name="pause" class="hero__icon-pause" />
         <Icon name="play" class="hero__icon-play" />
       </button>
@@ -240,7 +243,7 @@ const hero = site.hero;
       if (running() && !frame) { last = 0; frame = requestAnimationFrame(tick); }
       if (!running() && frame) { cancelAnimationFrame(frame); frame = 0; }
       if (userPaused) hero.dataset.paused = ''; else delete hero.dataset.paused;
-      pauseBtn.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+      pauseBtn.setAttribute('aria-label', (userPaused ? pauseBtn.dataset.labelPlay : pauseBtn.dataset.labelPause) ?? '');
     };
 
     dots.forEach((dot) => dot.addEventListener('click', () => { show(Number(dot.dataset.index), true); sync(); }));

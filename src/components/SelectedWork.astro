@@ -1,8 +1,11 @@
 ---
 // "Selected Work" section: label + project cards in the order of src/data/projects.json.
 import ProjectCard from './ProjectCard.astro';
-import site from '../data/site.json';
-import projects from '../data/projects.json';
+import { localeFrom, getSite, getProjects } from '../lib/i18n';
+
+const locale = localeFrom(Astro.url);
+const site = getSite(locale);
+const projects = getProjects(locale);
 ---
 <section id="work" class="work" aria-labelledby="work-title">
   <div class="container work__inner">

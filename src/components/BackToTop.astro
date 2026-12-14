@@ -2,8 +2,10 @@
 // Pinned "back to top" button (Figma "Frame 49": 48 px circle, frosted white, arrow up; hover — orange).
 // Appears after the first screen and hides while the footer "Back to top" bar is on screen, so the two never double up.
 import Icon from './Icon.astro';
+import { localeFrom, getSite } from '../lib/i18n';
+const ui = getSite(localeFrom(Astro.url)).ui;
 ---
-<a class="to-top" href="#top" aria-label="Back to top" data-visible="false" tabindex="-1">
+<a class="to-top" href="#top" aria-label={ui.backToTop} data-visible="false" tabindex="-1">
   <Icon name="arrow-up" />
 </a>
 

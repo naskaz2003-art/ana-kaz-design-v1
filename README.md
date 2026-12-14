@@ -103,6 +103,21 @@ The file has these parts:
 
 **New case:** copy `steadycontrol-gastreet.json` under a new name (Latin letters, words joined with `-`, e.g. `siderra.json`), change the texts, create the folder `src/assets/cases/siderra/` for its photos, and write `"url": "projects/siderra/"` in that card in `projects.json`.
 
+### Russian version (`/ru/`)
+
+The site has two languages: English at the root (https://naskaz2003-art.github.io/ana-kaz-design-v1/) and Russian at **/ru/** (https://naskaz2003-art.github.io/ana-kaz-design-v1/ru/). The **ENG / RU** switch (footer and mobile menu) opens the same page in the other language. Photos, layout and components are shared: change them once, both languages follow.
+
+| Russian texts | File |
+|---|---|
+| Home page, menu, footer, buttons, hidden labels for screen readers (`ui`) | `src/data/site.ru.json` |
+| Project cards (in the same order as `projects.json`) | `src/data/projects.ru.json` |
+| Case pages | `src/data/cases/ru/<case>.json` |
+
+- A Russian file holds **only texts**. Anything missing there is taken from the English file: links, photos, ratios, sliders.
+- In a case file, blocks go in the same order as in the English file and are matched by position. Keep the number and order of blocks the same; a block with nothing to translate stays as `{}`.
+- **Resume on hh.ru:** on the Russian version every “Резюме” (header, mobile menu, About, footer) uses `links.resume` from `site.ru.json`. Paste the address of your hh.ru resume there: `"resume": "https://hh.ru/resume/…"`. While it is empty, the links are shown but not clickable.
+- **New case:** add the English file as before, then a Russian file with the same name in `src/data/cases/ru/`. Without it, the Russian page shows the English text.
+
 ### Texts
 
 All home page texts are in `src/data/site.json`. Accent parts (orange words) are separate fields: `statementAccent` in the footer. In About: `highlights` are the three blue cards, `experience` is the numbered list.
@@ -131,7 +146,7 @@ npm run preview
 ```
 
 - Requires Node 22.23.4 or newer.
-- Structure: `src/pages/index.astro` (home) and `src/pages/projects/[slug].astro` (one page per file in `src/data/cases/`) → `src/components/` (Header, Hero, SelectedWork, ProjectCard, About, Footer, BackToTop, Icon, Logo) and `src/components/case/` (CaseHero, CaseText, CaseSummary, CaseImage, CaseBand, InfoField, InfoTip, ProjectNav).
+- Structure: `src/pages/index.astro` (home) and `src/pages/projects/[slug].astro` (one page per file in `src/data/cases/`) → `src/components/` (Header, Hero, SelectedWork, ProjectCard, About, Footer, LangSwitch, BackToTop, Icon, Logo) and `src/components/case/` (CaseHero, CaseText, CaseSummary, CaseImage, CaseBand, InfoField, InfoTip, ProjectNav).
 - No frameworks on the client: the header state, mobile menu, slideshows, “i” hints and back-to-top button are small inline scripts.
 - `design-tokens/figma-variables.json` is the raw export of the Figma variables; `src/styles/tokens.css` was generated from it, names match the Figma Dev Mode code syntax.
 - Deploy: `.github/workflows/deploy.yml` builds on every push to `main` and publishes `dist/` to the `gh-pages` branch. In the repository settings, **Pages → Source** must be *Deploy from a branch*, branch `gh-pages`, folder `/ (root)`.

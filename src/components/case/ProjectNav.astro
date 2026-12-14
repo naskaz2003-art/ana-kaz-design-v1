@@ -4,36 +4,39 @@
 // A neighbour without a case link is shown but not clickable.
 import Icon from '../Icon.astro';
 import SmartLink from '../SmartLink.astro';
-import projects from '../../data/projects.json';
 import { resolveHref, homeHref } from '../../lib/links';
+import { localeFrom, getSite, getProjects } from '../../lib/i18n';
 
 interface Props { slug: string; allLabel?: string }
-const { slug, allLabel = 'All projects' } = Astro.props;
+const locale = localeFrom(Astro.url);
+const ui = getSite(locale).ui;
+const projects = getProjects(locale);
+const { slug, allLabel = ui.allProjects } = Astro.props;
 
 const index = projects.findIndex((p) => p.url.replace(/\/+$/, '').endsWith(`projects/${slug}`));
 const neighbour = (step: number) => {
   if (index < 0 || projects.length < 2) return null;
   const p = projects[(index + step + projects.length) % projects.length];
-  return { title: p.client, href: resolveHref(p.url) };
+  return { title: p.client, href: resolveHref(p.url, locale) };
 };
 const prev = neighbour(-1);
 const next = neighbour(1);
 ---
-<nav class="project-nav" aria-label="Projects">
+<nav class="project-nav" aria-label={ui.projectsNav}>
   <div class="project-nav__inner">
     {prev && (
       <SmartLink class="project-link project-link--prev" href={prev.href}>
-        <span class="project-link__caption">Previous project</span>
+        <span class="project-link__caption">{ui.previousProject}</span>
         <span class="project-link__row"><Icon name="arrow-left-24" />{prev.title}</span>
       </SmartLink>
     )}
     {next && (
       <SmartLink class="project-link project-link--next" href={next.href}>
-        <span class="project-link__caption">Next project</span>
+        <span class="project-link__caption">{ui.nextProject}</span>
         <span class="project-link__row">{next.title}<Icon name="arrow-right-24" /></span>
       </SmartLink>
     )}
-    <a class="button button--secondary project-nav__all" href={homeHref('#work', false)}>{allLabel}</a>
+    <a class="button button--secondary project-nav__all" href={homeHref('#work', false, locale)}>{allLabel}</a>
   </div>
 </nav>
 

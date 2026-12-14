@@ -3,16 +3,19 @@
 import Icon from './Icon.astro';
 import SmartLink from './SmartLink.astro';
 import { linkFor } from '../lib/links';
+import { localeFrom, getSite } from '../lib/i18n';
 
 type Network = 'telegram' | 'behance' | 'mail' | 'linkedin';
 interface Props { tone: 'light' | 'dark'; items?: Network[]; class?: string }
 const { tone, items = ['telegram', 'behance', 'mail', 'linkedin'], class: className } = Astro.props;
 
+const locale = localeFrom(Astro.url);
+const ui = getSite(locale).ui;
 const meta: Record<Network, { label: string; href: string }> = {
-  telegram: { label: 'Telegram', href: linkFor('telegram') },
-  behance: { label: 'Behance', href: linkFor('behance') },
-  mail: { label: 'Email', href: linkFor('email') },
-  linkedin: { label: 'LinkedIn', href: linkFor('linkedin') },
+  telegram: { label: 'Telegram', href: linkFor('telegram', locale) },
+  behance: { label: 'Behance', href: linkFor('behance', locale) },
+  mail: { label: ui.email, href: linkFor('email', locale) },
+  linkedin: { label: 'LinkedIn', href: linkFor('linkedin', locale) },
 };
 ---
 <ul class:list={['socials', className]}>

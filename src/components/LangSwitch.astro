@@ -1,0 +1,61 @@
+---
+// Language switch "ENG / RU": opens the same page in the other language. The current language is highlighted.
+// In the footer (all screens) and in the mobile menu.
+import { localeFrom, switchUrl, getSite, type Locale } from '../lib/i18n';
+
+interface Props { tone?: 'light' | 'dark'; class?: string }
+const { tone = 'light', class: className } = Astro.props;
+const current = localeFrom(Astro.url);
+const ui = getSite(current).ui;
+const items: { locale: Locale; label: string; name: string }[] = [
+  { locale: 'en', label: 'ENG', name: 'English' },
+  { locale: 'ru', label: 'RU', name: 'Русский' },
+];
+---
+<nav class:list={['lang', `lang--${tone}`, className]} aria-label={ui.language}>
+  {items.map((item, i) => (
+    <>
+      {i > 0 && <span class="lang__sep" aria-hidden="true">/</span>}
+      {item.locale === current ? (
+        <span class="lang__item is-current" aria-current="true" lang={item.locale} title={item.name}>{item.label}</span>
+      ) : (
+        <a class="lang__item" href={switchUrl(Astro.url, item.locale)} hreflang={item.locale} lang={item.locale} title={item.name}>{item.label}</a>
+      )}
+    </>
+  ))}
+</nav>
+
+<style>
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid;
+    border-radius: var(--radius-full);
+    font-size: var(--type-label);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+  .lang__item {
+    display: inline-grid;
+    place-items: center;
+    min-width: 40px;
+    min-height: 32px;
+    padding: 0 var(--space-8);
+    border-radius: var(--radius-full);
+    transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
+  }
+  .lang__sep { opacity: 0.4; }
+
+  .lang--light { border-color: var(--color-border-default); color: var(--color-text-secondary); }
+  .lang--light .is-current { background: var(--color-bg-brand); color: var(--color-text-inverse); }
+
+  .lang--dark { border-color: var(--color-border-inverse); color: var(--color-text-inverse-muted); }
+  .lang--dark .is-current { background: var(--color-bg-surface); color: var(--color-text-brand); }
+
+  @media (hover: hover) {
+    a.lang__item:hover { background: var(--color-bg-accent); color: var(--color-text-on-accent); }
+  }
+</style>
