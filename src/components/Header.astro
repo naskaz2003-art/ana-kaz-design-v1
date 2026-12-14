@@ -7,28 +7,33 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import SmartLink from './SmartLink.astro';
 import SocialButtons from './SocialButtons.astro';
-import site from '../data/site.json';
+import LangSwitch from './LangSwitch.astro';
 import { linkFor, homeHref } from '../lib/links';
+import { localeFrom, getSite } from '../lib/i18n';
 
 interface Props { onHome?: boolean }
 const { onHome = true } = Astro.props;
-const resume = linkFor('resume');
-const work = homeHref('#work', onHome);
+const locale = localeFrom(Astro.url);
+const site = getSite(locale);
+const ui = site.ui;
+const resume = linkFor('resume', locale);
+const work = homeHref('#work', onHome, locale);
+const contacts = '#contacts';
 ---
 <header class="site-header" data-state="top" data-menu="closed">
   <div class="site-header__bar">
-    <a class="site-header__logo" href={homeHref('#top', onHome)} aria-label={onHome ? 'AnaKaz — to the top of the page' : 'AnaKaz — home page'}>
+    <a class="site-header__logo" href={homeHref('#top', onHome, locale)} aria-label={onHome ? ui.logoToTop : ui.logoHome}>
       <Logo class="site-header__logo-full" />
       <Logo wordmark={false} class="site-header__logo-mark" />
     </a>
 
-    <nav class="site-header__nav" aria-label="Main">
+    <nav class="site-header__nav" aria-label={ui.mainNav}>
       <a class="nav-link" href={work}>{site.nav.portfolio}</a>
       <SmartLink class="nav-link" href={resume}>{site.nav.resume}</SmartLink>
     </nav>
 
     <div class="site-header__right">
-      <a class="nav-link site-header__contacts" href="#contacts">{site.nav.contacts}</a>
+      <a class="nav-link site-header__contacts" href={contacts}>{site.nav.contacts}</a>
       <SocialButtons tone="light" items={['telegram', 'mail']} class="site-header__socials" />
     </div>
 
@@ -37,7 +42,9 @@ const work = homeHref('#work', onHome);
       type="button"
       aria-expanded="false"
       aria-controls="site-menu"
-      aria-label="Open menu"
+      aria-label={ui.openMenu}
+      data-label-open={ui.openMenu}
+      data-label-close={ui.closeMenu}
     >
       <Icon name="menu" class="site-header__icon-menu" />
       <Icon name="close" class="site-header__icon-close" />
@@ -47,13 +54,14 @@ const work = homeHref('#work', onHome);
       <div class="site-header__menu-inner">
         <ul class="site-header__menu-links">
           <li><a class="t-h3" href={work}>{site.nav.portfolio}</a></li>
-          <li><a class="t-h3" href="#contacts">{site.nav.contacts}</a></li>
+          <li><a class="t-h3" href={contacts}>{site.nav.contacts}</a></li>
         </ul>
         <SmartLink class="button button--primary" href={resume}>
           {site.about.resumeButton}
-          <Icon name="arrow-down" />
+          <Icon name={locale === 'ru' ? 'arrow-up-right' : 'arrow-down'} />
         </SmartLink>
         <SocialButtons tone="light" />
+        <LangSwitch tone="light" class="site-header__lang" />
       </div>
     </div>
   </div>
@@ -220,7 +228,7 @@ const work = homeHref('#work', onHome);
     const setMenu = (open: boolean, returnFocus = false) => {
       header.dataset.menu = open ? 'open' : 'closed';
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      toggle.setAttribute('aria-label', (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '');
       menu.inert = !open;
       if (!open && returnFocus) toggle.focus();
     };

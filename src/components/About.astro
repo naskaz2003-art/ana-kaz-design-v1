@@ -5,13 +5,13 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
 import SmartLink from './SmartLink.astro';
-import site from '../data/site.json';
 import { linkFor } from '../lib/links';
+import { localeFrom, getSite } from '../lib/i18n';
 
-const about = site.about;
+const locale = localeFrom(Astro.url);
+const about = getSite(locale).about;
 const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/about/*.{jpg,jpeg,png,webp,avif}', { eager: true });
 const photo = about.photo ? photos[`../assets/about/${about.photo}`]?.default : undefined;
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <section id="about" class="about" aria-labelledby="about-title">
   <div class="container about__grid">
@@ -53,13 +53,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       </div>
 
       <div class="about__actions">
-        <a class="button button--primary" href={`${base}#contacts`}>
+        <a class="button button--primary" href="#contacts">
           {about.contactButton}
           <Icon name="arrow-up-right" />
         </a>
-        <SmartLink class="about__resume" href={linkFor('resume')}>
+        <SmartLink class="about__resume" href={linkFor('resume', locale)}>
           {about.resumeLink}
-          <Icon name="arrow-down" />
+          <Icon name={locale === 'ru' ? 'arrow-up-right' : 'arrow-down'} />
         </SmartLink>
       </div>
     </div>

@@ -68,5 +68,32 @@
     "resume": "Resume / CV",
     "copyright": "2026 © AnaKaz",
     "backToTop": "Back to top"
+  },
+  "ui": {
+    "skipToContent": "Skip to content",
+    "logoToTop": "AnaKaz — to the top of the page",
+    "logoHome": "AnaKaz — home page",
+    "mainNav": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "heroSlideshow": "Selected projects slideshow",
+    "slideOf": "{n} of {total}",
+    "chooseSlide": "Choose a slide",
+    "showSlide": "Show slide {n}",
+    "slideshow": "Slideshow",
+    "pauseSlideshow": "Pause slideshow",
+    "playSlideshow": "Play slideshow",
+    "backToTop": "Back to top",
+    "networks": "Networks",
+    "contact": "Contact",
+    "email": "Email",
+    "breadcrumb": "Breadcrumb",
+    "allProjects": "All projects",
+    "projectsNav": "Projects",
+    "previousProject": "Previous project",
+    "nextProject": "Next project",
+    "moreInfo": "More information",
+    "whatWasMade": "What was made"
   }
 }

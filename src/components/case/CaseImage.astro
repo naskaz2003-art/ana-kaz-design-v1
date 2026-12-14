@@ -8,6 +8,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Icon from '../Icon.astro';
 import InfoTip from './InfoTip.astro';
+import { localeFrom, getSite } from '../../lib/i18n';
 
 type Slide = { image: string; imageAlt?: string };
 interface Props {
@@ -25,8 +26,10 @@ interface Props {
 }
 const {
   slug, ratio, image = '', imageAlt = '', caption = '', slides = [], slideSeconds = 2,
-  info, infoLabel = 'What was made', sizes = '100vw', class: className,
+  info, infoLabel, sizes = '100vw', class: className,
 } = Astro.props;
+const ui = getSite(localeFrom(Astro.url)).ui;
+const fill = (t: string, n: number, total: number) => t.replace('{n}', String(n)).replace('{total}', String(total));
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/cases/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
 const fileFor = (name: string) => (name ? files[`../../assets/cases/${slug}/${name}`]?.default : undefined);
 const [w, h] = ratio.split(':').map(Number);
@@ -40,7 +43,7 @@ const hasInfo = Array.isArray(info) ? info.length > 0 : Boolean(info);
   <div
     class:list={['figure__frame', { 'figure__frame--empty': empty, 'figure__frame--slider': isSlider }]}
     style={`aspect-ratio: ${w} / ${h}`}
-    {...(isSlider ? { 'data-slider': '', 'data-slide-ms': slideSeconds * 1000, 'aria-roledescription': 'carousel', role: 'group', 'aria-label': 'Slideshow' } : {})}
+    {...(isSlider ? { 'data-slider': '', 'data-slide-ms': slideSeconds * 1000, 'aria-roledescription': 'carousel', role: 'group', 'aria-label': ui.slideshow } : {})}
   >
     {frames.map((f, i) => {
       const picture = f.img ? (
@@ -53,7 +56,7 @@ const hasInfo = Array.isArray(info) ? info.length > 0 : Boolean(info);
           class:list={['figure__slide', { 'is-active': i === 0 }]}
           role="group"
           aria-roledescription="slide"
-          aria-label={`${i + 1} of ${frames.length}`}
+          aria-label={fill(ui.slideOf, i + 1, frames.length)}
           aria-hidden={i === 0 ? undefined : 'true'}
         >
           {picture}
@@ -61,7 +64,7 @@ const hasInfo = Array.isArray(info) ? info.length > 0 : Boolean(info);
       ) : picture;
     })}
     {isSlider && (
-      <button class="figure__pause" type="button" aria-label="Pause slideshow">
+      <button class="figure__pause" type="button" aria-label={ui.pauseSlideshow} data-label-pause={ui.pauseSlideshow} data-label-play={ui.playSlideshow}>
         <Icon name="pause" class="figure__icon-pause" />
         <Icon name="play" class="figure__icon-play" />
       </button>
@@ -69,7 +72,7 @@ const hasInfo = Array.isArray(info) ? info.length > 0 : Boolean(info);
   </div>
   {hasInfo && (
     <div class="figure__info">
-      <InfoTip content={info!} variant="icon" side="bottom" label={infoLabel} />
+      <InfoTip content={info!} variant="icon" side="bottom" label={infoLabel ?? ui.whatWasMade} />
     </div>
   )}
   {caption && <figcaption class="figure__caption">{caption}</figcaption>}
@@ -159,7 +162,7 @@ const hasInfo = Array.isArray(info) ? info.length > 0 : Boolean(info);
       timer = 0;
       if (running()) timer = window.setInterval(() => show(current + 1), duration + 300);
       if (userPaused) frame.dataset.paused = ''; else delete frame.dataset.paused;
-      button.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+      button.setAttribute('aria-label', (userPaused ? button.dataset.labelPlay : button.dataset.labelPause) ?? '');
     };
 
     button.addEventListener('click', () => { userPaused = !userPaused; sync(); });

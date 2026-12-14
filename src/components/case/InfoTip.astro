@@ -5,13 +5,15 @@
 //   variant "inline" — the trigger is text with a dashed underline and an "i" badge ("3 weeks to deliver" in the case facts)
 //   variant "icon"   — the trigger is a round "i" button (on top of a picture)
 // content: a string (one paragraph) or a list of strings (shown as a list).
+import { localeFrom, getSite } from '../../lib/i18n';
 interface Props {
   content: string | string[];
   variant?: 'inline' | 'icon';
   label?: string;              // accessible name of the "icon" button
   side?: 'top' | 'bottom';     // preferred side of the card
 }
-const { content, variant = 'inline', label = 'More information', side = 'top' } = Astro.props;
+const { content, variant = 'inline', label: labelProp, side = 'top' } = Astro.props;
+const label = labelProp ?? getSite(localeFrom(Astro.url)).ui.moreInfo;
 const id = `tip-${Math.random().toString(36).slice(2, 9)}`;
 const items = Array.isArray(content) ? content.filter(Boolean) : [];
 const text = Array.isArray(content) ? '' : content;

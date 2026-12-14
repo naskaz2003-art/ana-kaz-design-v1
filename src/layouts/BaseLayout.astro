@@ -4,12 +4,25 @@ import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-500-italic.css';
 import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700-italic.css';
+// Cyrillic letters for the Russian version (the browser downloads them only when a page uses them)
+import '@fontsource/inter/cyrillic-400.css';
+import '@fontsource/inter/cyrillic-500.css';
+import '@fontsource/inter/cyrillic-500-italic.css';
+import '@fontsource/inter/cyrillic-600.css';
+import '@fontsource/inter/cyrillic-700-italic.css';
 import '../styles/global.css';
-import site from '../data/site.json';
 import { withBase } from '../lib/links';
+import { localeFrom, getSite, switchUrl } from '../lib/i18n';
+
+const locale = localeFrom(Astro.url);
+const site = getSite(locale);
 
 const { title = site.meta.title, description = site.meta.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const alternates = [
+  { lang: 'en', href: new URL(switchUrl(Astro.url, 'en'), Astro.site) },
+  { lang: 'ru', href: new URL(switchUrl(Astro.url, 'ru'), Astro.site) },
+];
 ---
 <!doctype html>
 <html lang={site.meta.lang}>
@@ -19,15 +32,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
     <meta name="theme-color" content="#0e2a8c" />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'ru' ? 'ru_RU' : 'en_US'} />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{site.ui.skipToContent}</a>
     <slot />
   </body>
 </html>

@@ -1,0 +1,11 @@
+---
+// Russian case pages: /ru/projects/<file name>/ (texts from src/data/cases/ru/, pictures from the English file).
+import CasePage from '../../../components/case/CasePage.astro';
+import { caseEntries } from '../../../lib/cases';
+
+export function getStaticPaths() {
+  return caseEntries('ru').map(({ slug, data }) => ({ params: { slug }, props: { data } }));
+}
+const { slug } = Astro.params as { slug: string };
+---
+<CasePage slug={slug} data={Astro.props.data} />
