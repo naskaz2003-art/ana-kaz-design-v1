@@ -195,8 +195,9 @@ const contacts = '#contacts';
     .site-header .nav-link { color: inherit; }
     .site-header[data-state='top'] a.nav-link:hover { background: var(--color-bg-scrim-2); }
     .site-header[data-state='pill'] a.nav-link:hover { background: var(--color-bg-inverse-subtle); border-color: var(--color-border-default); }
-
+    
     .site-header :global(.site-header__socials) { opacity: 0; visibility: hidden; }
+    .site-header :global(.site-header__socials .icon-button) { width: 37px; height: 37px; }
     .site-header[data-state='pill'] .site-header__contacts { opacity: 0; visibility: hidden; }
     .site-header[data-state='pill'] :global(.site-header__socials) {
       opacity: 1;
