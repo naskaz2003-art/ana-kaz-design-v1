@@ -2,6 +2,9 @@
 // Dark band of the case (in the layout: the event logo versions, the arrow graphic and the strip of silhouettes).
 // A row of pictures with optional labels above them, and an optional wide strip at the bottom, cut by the band's edge.
 // Stacked on phones.
+// spotlight: a soft light follows the mouse over the pictures, and their edge lights up near the cursor
+// (the "Magic Card" effect, with a light edge). Colours: --spot-fill and --spot-edge below
+// (for a shadow instead of light, set --spot-fill to a dark colour, e.g. rgb(0 0 0 / 0.35)).
 import CaseImage from './CaseImage.astro';
 
 type Img = { image: string; imageAlt?: string; label?: string };
@@ -10,8 +13,9 @@ interface Props {
   ratio: string;
   items: Img[];
   banner?: Img & { ratio: string };
+  spotlight?: boolean;
 }
-const { slug, ratio, items, banner } = Astro.props;
+const { slug, ratio, items, banner, spotlight = false } = Astro.props;
 const hasLabels = items.some((item) => item.label);
 ---
 <section class:list={['case-band', 'on-dark', { 'case-band--banner': banner }]}>
@@ -24,13 +28,15 @@ const hasLabels = items.some((item) => item.label);
               ? <p class="case-band__label">{item.label}</p>
               : <p class="case-band__label case-band__label--empty" aria-hidden="true"></p>
           )}
-          <CaseImage
-            slug={slug}
-            ratio={ratio}
-            image={item.image}
-            imageAlt={item.imageAlt}
-            sizes={`(min-width: 768px) ${Math.round(100 / items.length)}vw, 100vw`}
-          />
+          <div class:list={['case-band__card', { 'case-band__card--spot': spotlight }]} data-spotlight={spotlight ? '' : undefined}>
+            <CaseImage
+              slug={slug}
+              ratio={ratio}
+              image={item.image}
+              imageAlt={item.imageAlt}
+              sizes={`(min-width: 768px) ${Math.round(100 / items.length)}vw, 100vw`}
+            />
+          </div>
         </div>
       ))}
     </div>
@@ -78,6 +84,48 @@ const hasLabels = items.some((item) => item.label);
   /* The strip runs into the bottom edge of the band: rounded at the top only */
   .case-band__banner :global(.figure__frame) { border-radius: var(--radius-8) var(--radius-8) 0 0; }
 
+  /* ---------- Spotlight ---------- */
+  .case-band__card { position: relative; border-radius: var(--radius-8); }
+  .case-band__card--spot {
+    --x: 50%;
+    --y: 50%;
+    --spot-size: 240px;
+    --spot-fill: rgb(255 255 255 / 0.16);
+    --spot-edge: rgb(255 255 255 / 0.9);
+    --spot-on: 0;
+  }
+  .case-band__card--spot::before,
+  .case-band__card--spot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* Light inside the picture */
+  .case-band__card--spot::before {
+    background: radial-gradient(var(--spot-size) circle at var(--x) var(--y), var(--spot-fill), transparent 100%);
+    opacity: var(--spot-on);
+    transition: opacity 300ms var(--ease-out);
+  }
+  /* Edge: thin light line, brighter near the cursor (1 px ring cut out with a mask) */
+  .case-band__card--spot::after {
+    padding: 1px;
+    background:
+      radial-gradient(var(--spot-size) circle at var(--x) var(--y), var(--spot-edge), transparent 100%)
+        0 0 / 100% 100% no-repeat,
+      linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.12));
+    background-size: 100% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .case-band__card--spot:not(.is-lit)::after {
+    background: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.12));
+  }
+  .case-band__card--spot.is-lit { --spot-on: 1; }
+
   @media (min-width: 768px) {
     .case-band__items { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--space-24); }
     .case-band__label--empty { display: block; }
@@ -86,3 +134,19 @@ const hasLabels = items.some((item) => item.label);
     .case-band__items { gap: var(--space-48); }
   }
 </style>
+
+<script>
+  // Spotlight: the light follows the mouse (no effect on touch screens; static edge with "reduce motion")
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      if (!fine.matches || reduce.matches) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--x', `${e.clientX - r.left}px`);
+      card.style.setProperty('--y', `${e.clientY - r.top}px`);
+      card.classList.add('is-lit');
+    });
+    card.addEventListener('pointerleave', () => card.classList.remove('is-lit'));
+  });
+</script>

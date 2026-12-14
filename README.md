@@ -88,7 +88,7 @@ The file has these parts:
 | `text` | Heading on the left, text on the right | `heading`; optional `eyebrow` (small grey line above the heading, e.g. *Project details*), `layout` (`"wide"` — text column right next to the heading, as in *Brief and role*; without it the column is narrower and further right, as in *On-site branding*), `lead` (big statement), `context` (grey paragraph), `paragraphs` (body text), `notes` (smaller text, as under the lead in *Results*), `fields` (facts in a row) |
 | `image` | One full-width picture | `ratio`, `image`, `imageAlt`, `caption`; optional `slides`, `info` (see below) |
 | `gallery` | Pictures in a row (stacked on phones) | `ratio`, optional `columns` (pictures per row, e.g. `2` makes a 2 × 2 grid of 4), `items` — each with `image`, `imageAlt`, `caption`; optional `ratio` and `width` per item, `slides`, `info` |
-| `band` | Dark band: pictures with labels above them and a wide strip at the bottom (event logo, arrow graphic, silhouettes) | `ratio`, `items` — each with `label`, `image`, `imageAlt`; `banner` — `ratio`, `image`, `imageAlt` |
+| `band` | Dark band: pictures with labels above them and a wide strip at the bottom (event logo, arrow graphic, silhouettes) | `ratio`, `items` — each with `label`, `image`, `imageAlt`; `banner` — `ratio`, `image`, `imageAlt`; optional `"spotlight": true` — light follows the mouse over the pictures and lights up their edge (colours: `--spot-fill`, `--spot-edge` in `CaseBand.astro`) |
 | `summary` | “Summary” row of facts | `label`, `fields` |
 
 - **Text:** change only the words inside the quotes. In `paragraphs` every item is a paragraph; `\n` inside an item (or in a `heading`) starts a new line.
